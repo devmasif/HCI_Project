@@ -336,6 +336,7 @@
     .page-title { margin: 0 0 8px; text-align: left; font-size: clamp(30px, 4vw, 42px); font-weight: 800; letter-spacing: -.045em; }
     .page-title::before { content: "ATTENDANCE DASHBOARD"; display: block; margin-bottom: 10px; color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .13em; }
     .page-lede { max-width: 600px; margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .policy-note { max-width: 760px; margin: -10px 0 20px; color: var(--muted); font-size: 12px; line-height: 1.5; }
     .semester-row { margin: 0 0 22px; text-align: left; }
     .semester-select { padding: 9px 34px 9px 15px; border: 1px solid var(--line); border-radius: 11px; background-color: #fff; color: var(--ink); font-size: 12px; box-shadow: 0 3px 10px rgba(26,54,42,.04); }
     .summary-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 17px; }
@@ -483,7 +484,7 @@
     <main id="main" class="main-content">
       <h1 class="page-title">Know where you stand.</h1>
       <p class="page-lede">A clearer view of your attendance, your remaining margin, and the courses that need attention.</p>
-
+      <p class="policy-note">Demo policy: these 3-credit courses have two 1.5-hour meetings per week for 16 weeks (32 total). At least 26 meetings must be attended (80%); up to 6 absences are allowed.</p>
       <div class="semester-row">
         <select class="semester-select" aria-label="Select semester">
           <option>Fall 2026</option>
@@ -571,10 +572,10 @@
   <script>
     const threshold = 0.8;
     const sampleCourses = [
-      { id: "dsa", code: "CS 301", name: "Data Structures & Algorithms", section: "BCS-7A", attended: 26, held: 32, absences: ["15-Oct-2026", "08-Oct-2026", "28-Sep-2026", "20-Sep-2026", "12-Sep-2026", "03-Sep-2026"] },
-      { id: "hci", code: "CS 3014", name: "Applied Human Computer Interaction", section: "BCS-7A", attended: 32, held: 38, absences: ["10-Oct-2026", "03-Oct-2026", "26-Sep-2026", "19-Sep-2026", "12-Sep-2026", "05-Sep-2026"] },
-      { id: "db", code: "CS 220", name: "Database Systems", section: "BCS-7A", attended: 35, held: 38, absences: ["28-Sep-2026", "14-Sep-2026", "31-Aug-2026"] },
-      { id: "os", code: "CS 230", name: "Operating Systems", section: "BCS-7A", attended: 37, held: 39, absences: ["05-Sep-2026", "22-Aug-2026"] }
+      { id: "dsa", code: "CS 301", name: "Data Structures & Algorithms", section: "BCS-7A", credits: 3, attended: 26, held: 32, totalMeetings: 32, absences: ["15-Oct-2026", "08-Oct-2026", "28-Sep-2026", "20-Sep-2026", "12-Sep-2026", "03-Sep-2026"] },
+      { id: "hci", code: "CS 3014", name: "Applied Human Computer Interaction", section: "BCS-7A", credits: 3, attended: 26, held: 32, totalMeetings: 32, absences: ["10-Oct-2026", "03-Oct-2026", "26-Sep-2026", "19-Sep-2026", "12-Sep-2026", "05-Sep-2026"] },
+      { id: "db", code: "CS 220", name: "Database Systems", section: "BCS-7A", credits: 3, attended: 29, held: 32, totalMeetings: 32, absences: ["28-Sep-2026", "14-Sep-2026", "31-Aug-2026"] },
+      { id: "os", code: "CS 230", name: "Operating Systems", section: "BCS-7A", credits: 3, attended: 30, held: 32, totalMeetings: 32, absences: ["05-Sep-2026", "22-Aug-2026"] }
     ];
 
     const courseList = document.querySelector("#courseList");
@@ -597,8 +598,12 @@
       return course.held > 0 ? (course.attended / course.held) * 100 : 0;
     }
 
-    function safeSkips(course) {
-      return Math.max(0, Math.floor(course.attended / threshold - course.held + 1e-9));
+    function maxAbsences(course) {
+      return course.totalMeetings - Math.ceil(course.totalMeetings * threshold);
+    }
+
+    function remainingAbsences(course) {
+      return Math.max(0, maxAbsences(course) - course.absences.length);
     }
 
     function riskFor(course) {
@@ -621,14 +626,16 @@
       const priority = courses[0];
       priorityCard.hidden = !priority;
       if (priority) {
-        const skips = safeSkips(priority);
+        const remaining = remainingAbsences(priority);
+        const allowed = maxAbsences(priority);
+        const used = priority.absences.length;
         document.querySelector("#priorityTitle").textContent = `${priority.code} · ${priority.name}`;
         document.querySelector("#priorityPercent").textContent = `${percentage(priority).toFixed(1)}%`;
         document.querySelector("#priorityMessage").textContent = percentage(priority) < 80
           ? "This course is already below the 80% threshold. Check official FLEX records and course policy."
-          : skips === 0
-            ? "You have zero classes left at or above the 80% threshold. One more absence would put this course below 80%."
-            : `${skips} safe ${skips === 1 ? "class" : "classes"} remaining before attendance falls below 80%.`;
+          : remaining === 0
+            ? `All ${allowed} absences allowed for this ${priority.totalMeetings}-meeting course have been used.`
+            : `${used} of ${allowed} allowed absences used; ${remaining} remain in the semester allowance.`;
       }
     }
 
@@ -649,7 +656,9 @@
       for (const course of courses) {
         const risk = riskFor(course);
         const pct = percentage(course).toFixed(1);
-        const skips = safeSkips(course);
+        const remaining = remainingAbsences(course);
+        const allowed = maxAbsences(course);
+        const used = course.absences.length;
         const lastAbsent = course.absences[0] || "No absence date recorded";
         const row = document.createElement("li");
         row.className = "course-row";
@@ -657,12 +666,12 @@
         row.dataset.courseId = course.id;
         row.setAttribute("role", "button");
         row.setAttribute("tabindex", "0");
-        row.setAttribute("aria-label", `${course.code} ${course.name}, ${pct}% attendance, ${risk.label}, ${skips} safe skips remaining, last absent ${lastAbsent}. Open course history.`);
+        row.setAttribute("aria-label", `${course.code} ${course.name}, ${course.credits} credits, ${pct}% attendance, ${risk.label}, ${used} of ${allowed} allowed absences used, ${remaining} allowed absences remaining, last absent ${lastAbsent}. Open course history.`);
         row.setAttribute("aria-haspopup", "dialog");
         row.setAttribute("aria-controls", "courseDialog");
         row.innerHTML = `
           <div class="course-name-cell">
-            <p class="course-code">${course.code} (${course.section})</p>
+            <p class="course-code">${course.code} (${course.section}) · ${course.credits} credits</p>
             <p class="course-name">${course.name}</p>
             <p class="last-absent">Last absent: ${lastAbsent}</p>
           </div>
@@ -671,15 +680,19 @@
               <div class="attendance-bar" aria-hidden="true"><div class="attendance-fill" style="width:${pct}%">${pct}%</div></div>
             </div>
             <span class="risk-badge" data-risk="${risk.key}">${risk.label}</span>
-            ${skips === 0 && percentage(course) >= threshold * 100 ? '<span class="zero-skip-note">Next absence drops below 80%.</span>' : ''}
+            ${remaining === 0 && percentage(course) >= threshold * 100 ? `<span class="zero-skip-note">All ${allowed} allowed absences used.</span>` : ''}
           </div>
           <div class="metric-cell">
-            <div class="metric-cell-label">Safe skips</div>
-            <div class="metric-cell-value">${skips}</div>
+            <div class="metric-cell-label">Absences left</div>
+            <div class="metric-cell-value">${remaining}</div>
           </div>
           <div class="metric-cell">
             <div class="metric-cell-label">Attended</div>
             <div class="metric-cell-value">${course.attended}/${course.held}</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell-label">Absences used / max</div>
+            <div class="metric-cell-value">${used}/${allowed}</div>
           </div>`;
         courseList.append(row);
       }
@@ -690,11 +703,14 @@
       if (!course) return;
       document.querySelector("#dialogCode").textContent = course.code + " (" + course.section + ")";
       document.querySelector("#dialogTitle").textContent = course.name;
-      document.querySelector("#dialogSummary").textContent = `${riskFor(course).label}: ${percentage(course).toFixed(1)}% attendance`;
+      const allowed = maxAbsences(course);
+      const used = course.absences.length;
+      const remaining = remainingAbsences(course);
+      document.querySelector("#dialogSummary").textContent = `${course.credits}-credit demo course with ${course.totalMeetings} meetings and an 80% minimum. ${riskFor(course).label}: ${percentage(course).toFixed(1)}% attendance. ${used} of ${allowed} allowed absences used; ${remaining} remain.`;
       document.querySelector("#detailStats").innerHTML = `
         <div class="stat-card"><div class="stat-card-label">Classes held</div><div class="stat-card-value">${course.held}</div></div>
         <div class="stat-card"><div class="stat-card-label">Attended</div><div class="stat-card-value">${course.attended}</div></div>
-        <div class="stat-card"><div class="stat-card-label">Safe skips</div><div class="stat-card-value">${safeSkips(course)}</div></div>`;
+        <div class="stat-card"><div class="stat-card-label">Absences used / max</div><div class="stat-card-value">${used} / ${allowed}</div></div>`;
       const absenceList = document.querySelector("#absenceList");
       absenceList.replaceChildren();
       if (course.absences.length) {

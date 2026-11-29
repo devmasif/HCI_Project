@@ -11,7 +11,7 @@ This guide helps the team demonstrate the core task and prepare to explain its d
 - Open the local `D6/d6_prototype.html` file in a current browser and verify the page after a full reload.
 - Check a narrow mobile viewport and desktop viewport. Make sure the page has no horizontal overflow or clipped content.
 - Keyboard-check the skip link, course row activation by Enter and Space, dialog title focus, Escape/close behavior, and focus return.
-- With TalkBack or VoiceOver, confirm each course row announces its course identity, percentage, risk, safe-skip count, and latest absence. Check dialog entry and status/error announcements.
+- With TalkBack or VoiceOver, confirm each course row announces its course identity, percentage, risk, absences used and remaining, and latest absence. Check dialog entry and status/error announcements.
 - Use the demo controls once: show refresh success, error, recovery, empty state, and reset. Confirm each state is understandable and returns to the course list.
 - Confirm with the team that every shown course value, date, screenshot, and recording is synthetic. Replace or redact anything that is not.
 - Keep the HTML file and a local copy of the backup video available offline. Do not imply the page is connected to FLEX.
@@ -22,7 +22,7 @@ This guide helps the team demonstrate the core task and prepare to explain its d
 |---|---|---|
 | 0:00–0:30 | Introduce the task and open the local prototype. | “This is a revised prototype for checking attendance risk across courses. It uses sample data and has no live FLEX connection.” |
 | 0:30–1:15 | Point out the courses sorted from lowest attendance upward and the inline latest-absence date. | Link the first view to D5 ISS-02 and requirement R1. The date is visible without opening course details. |
-| 1:15–2:00 | Explain the priority course, attendance ratio and safe-skip number. Show the zero-skip message for Data Structures. | For the sample 26/32 record, attendance is 81.25% and the safe-skip count is zero; one further absence gives 26/33 = 78.8%. Say this is an estimate based on the displayed records, not advice to miss class. |
+| 1:15–2:00 | Explain the priority course, attendance ratio, and absence allowance. Show the 26/32 Data Structures record. | For this 3-credit sample, 32 meetings are scheduled and up to six absences are allowed under the stated 80% minimum. The sample has 26 attended and six absences recorded, so all six allowed absences are used. Do not imply there is a 33rd scheduled meeting. |
 | 2:00–2:40 | Open the course and inspect the absence history, then close it. | Show the course context in the dialog. If presenting the keyboard path, explain the title focus and focus return only after the team has verified them. |
 | 2:40–3:25 | Use the prototype controls to show a simulated refresh failure, then retry/success. | Explain that the timestamp is simulated, sample data remain visible, and no data are fetched from FLEX. Show how this is clearer about provenance/recency (ISS-05). |
 | 3:25–4:00 | Close with one limitation and the evaluation evidence. | “D5 tested the D4 version with five participants. The revision responds to those findings but has not yet been evaluated with participants.” Name a next test rather than claiming the revision is proven. |
@@ -34,7 +34,7 @@ If a control or accessibility behavior fails during rehearsal, do not narrate it
 The team must record the actual build; no video is included with these files. Record a short, uninterrupted walkthrough of the same core task and include:
 
 - The local prototype opening with its sample-data disclosure visible.
-- Risk-ordered course summary, inline latest absence, and the zero-skip explanation.
+- Risk-ordered course summary, inline latest absence, and absences used versus the six-absence limit.
 - Opening and closing a course detail dialog.
 - Simulated refresh failure and recovery, clearly described as simulated.
 - One short limitation and a concise link back to D5 evidence.
@@ -55,7 +55,7 @@ In D6, I helped drive the update to the accessible row label so it reads out all
 
 I personally built the single-file prototype in D4 and engineered its updated layout and logic for D6. Because our classes were so hands-on and encouraged us to critique designs rather than just memorize slides, jumping into code early felt completely natural. I originally tucked absence dates inside a popup dialog to keep the main cards uncluttered, until D5 proved me wrong—P1 noted that tapping a popup just to see one date felt like an extra step, and our test confirmed finding the date required opening details.
 
-For D6, I updated the cards to surface the latest absence date right on the main list and added clearer wording under 0 safe skips (Next absence drops below 80%) so students at 81.25% don't panic. The main design trade-off was fitting more data onto narrow mobile screens without hurting scannability, which I solved by removing the redundant search bar and verifying the responsive layout across viewports. I personally verified the safe-skip formula, inline dates, zero-skip text, and dialog focus behavior in Chrome. Looking ahead, the next step would be connecting the UI to live FLEX data with real course-specific attendance rules and running user tests on the updated build.
+For D6, I updated the cards to surface the latest absence date and initially added clearer wording for the zero-safe-skip case. After our team clarified that each sample 3-credit course covers 32 scheduled meetings, we revised the final display to show absences used out of six and the remaining semester allowance rather than predicting a future 33rd meeting. The main design trade-off was fitting more data onto narrow mobile screens without hurting scannability, which I addressed by removing the redundant search bar and checking the responsive layout across viewports. In the earlier D6 iteration, I personally checked the safe-skip formula, inline dates, zero-skip text, and dialog focus behavior in Chrome; the final allowance wording still needs validation with participants. Looking ahead, the next step would be connecting the UI to live FLEX data with real course-specific attendance rules and testing the final build with users.
 
 ### Taimoor Ahmad · 23i-0639
 
@@ -70,7 +70,7 @@ Each student should answer in their own words and support the answer with a real
 1. How did the team move from D0’s broad FLEX problem space to this attendance task?
 2. Which D1 observation led to a D2 requirement, and how was the requirement measured in D5?
 3. Why was the risk-sorted list chosen over the dashboard, alerts, or another concept?
-4. Explain the safe-skip calculation for 26 attended out of 32 held. What assumptions does it make?
+4. Explain why 26 of 32 meetings meets the 80% minimum and why the sample shows six absences used with none remaining. What policy assumptions does this depend on?
 5. What did D5 show for Task 1, and why is its 1.9-second lowest-course figure not interchangeable with the 4.8-second combined-task median?
 6. What specifically blocked P5 in the D4 prototype, and how does the D6 row change address it?
 7. Which requirement remains outside the implemented concept, and what would be needed to evaluate it?
