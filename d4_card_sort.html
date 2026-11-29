@@ -1,0 +1,525 @@
+<title>FLEX Card Sort</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: single-column tool, card bank at top, groups below, results at bottom */
+  :root {
+    --bg: #f0eeeb;
+    --surface: #ffffff;
+    --ink: #1c1917;
+    --muted: #78716c;
+    --border: #d6d3d1;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --card: #fef9c3;
+    --card-border: #ca8a04;
+    --card-selected: #2563eb;
+    --group: #f0fdf4;
+    --group-border: #86efac;
+    --hard: #fef2f2;
+    --hard-border: #fca5a5;
+    --radius: 8px;
+    --font: 'DM Sans', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1a1917;
+      --surface: #292524;
+      --ink: #e7e5e4;
+      --muted: #a8a29e;
+      --border: #44403c;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --card: #433b10;
+      --card-border: #a16207;
+      --card-selected: #60a5fa;
+      --group: #14291a;
+      --group-border: #22c55e;
+      --hard: #2c1a1a;
+      --hard-border: #ef4444;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1a1917;
+    --surface: #292524;
+    --ink: #e7e5e4;
+    --muted: #a8a29e;
+    --border: #44403c;
+    --accent: #60a5fa;
+    --accent-soft: #1e3a5f;
+    --card: #433b10;
+    --card-border: #a16207;
+    --card-selected: #60a5fa;
+    --group: #14291a;
+    --group-border: #22c55e;
+    --hard: #2c1a1a;
+    --hard-border: #ef4444;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 24px 48px;
+    line-height: 1.5;
+  }
+
+  .wrap { max-width: 780px; margin: 0 auto; }
+
+  h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 2px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 8px; }
+  p { margin: 0; }
+
+  .subtitle { color: var(--muted); font-size: 0.82rem; margin-bottom: 18px; }
+
+  .pid-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 18px;
+  }
+  .pid-row label { font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+  .pid-row input {
+    width: 120px; padding: 7px 10px; border: 1px solid var(--border);
+    border-radius: var(--radius); font: inherit; font-size: 0.85rem;
+    background: var(--surface); color: var(--ink);
+  }
+
+  .prompt {
+    padding: 13px 16px; border-left: 4px solid var(--accent);
+    background: var(--surface); border-radius: var(--radius);
+    margin-bottom: 14px; font-size: 0.85rem; color: var(--muted);
+  }
+  .prompt strong { color: var(--ink); display: block; margin-bottom: 4px; }
+
+  .how {
+    padding: 10px 14px; background: var(--accent-soft);
+    border-radius: var(--radius); margin-bottom: 20px;
+    font-size: 0.82rem; line-height: 1.55;
+  }
+
+  .section { margin-bottom: 22px; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+
+  .badge {
+    font-size: 0.72rem; font-weight: 600; padding: 2px 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--muted);
+  }
+
+  .bank {
+    display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px;
+    padding: 12px; border: 2px dashed var(--border);
+    border-radius: var(--radius); background: var(--surface);
+    transition: border-color 0.15s;
+    cursor: default;
+  }
+  .bank.drop-target { border-color: var(--accent); }
+  .bank-empty {
+    width: 100%; color: var(--muted); font-size: 0.8rem;
+    font-style: italic; text-align: center; padding: 4px 0;
+  }
+
+  .card {
+    display: inline-flex; align-items: center;
+    padding: 7px 13px; border: 2px solid var(--card-border);
+    border-radius: 5px; background: var(--card);
+    font-size: 0.82rem; cursor: pointer;
+    user-select: none; transition: transform 0.1s, box-shadow 0.1s;
+    line-height: 1.35;
+  }
+  .card:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+  .card.selected {
+    border-color: var(--card-selected);
+    box-shadow: 0 0 0 2px var(--card-selected);
+    transform: translateY(-2px);
+  }
+  .card.custom::before { content: "★ "; font-size: 0.65rem; margin-right: 3px; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 9px 14px; border: 1px solid var(--border);
+    border-radius: var(--radius); background: var(--surface);
+    color: var(--ink); font: inherit; font-size: 0.82rem;
+    font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { background: var(--bg); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn:disabled:hover { background: var(--surface); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { opacity: 0.92; background: var(--accent); }
+  .btn-primary:disabled { opacity: 0.45; }
+  .btn-primary:disabled:hover { background: var(--accent); }
+  .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
+
+  .group {
+    margin-bottom: 10px; border: 2px solid var(--group-border);
+    border-radius: var(--radius); background: var(--group); overflow: hidden;
+  }
+  .group.hard { border-color: var(--hard-border); background: var(--hard); }
+  .group-head {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 10px; border-bottom: 1px solid var(--border);
+  }
+  .group-name {
+    flex: 1; min-width: 0; padding: 3px 7px; border: 1px solid transparent;
+    border-radius: 4px; font: inherit; font-size: 0.88rem; font-weight: 600;
+    background: transparent; color: var(--ink);
+  }
+  .group-name:focus { border-color: var(--accent); background: var(--surface); outline: none; }
+  .group-name::placeholder { font-weight: 400; color: var(--muted); }
+  .group-cards {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    min-height: 46px; padding: 10px;
+    cursor: default; transition: background 0.15s;
+  }
+  .group-cards.drop-target { background: rgba(37,99,235,0.06); }
+  .group-cards-empty {
+    width: 100%; color: var(--muted); font-size: 0.78rem;
+    font-style: italic; padding: 2px 0;
+  }
+  .del-group {
+    padding: 3px 7px; border: none; border-radius: 4px;
+    background: transparent; color: var(--muted);
+    font-size: 1.1rem; cursor: pointer; line-height: 1;
+  }
+  .del-group:hover { color: #ef4444; background: var(--hard); }
+
+  .results {
+    margin-top: 22px; padding: 14px;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .results-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .results pre {
+    white-space: pre-wrap; word-break: break-word;
+    font-family: 'SF Mono', 'Fira Code', ui-monospace, monospace;
+    font-size: 0.78rem; line-height: 1.6;
+    max-height: 380px; overflow-y: auto;
+    padding: 10px; background: var(--bg); border-radius: 4px;
+  }
+
+  .reset-row {
+    margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border);
+    display: flex; gap: 8px; align-items: center;
+  }
+
+  @media (max-width: 500px) {
+    h1 { font-size: 1.3rem; }
+    .actions { flex-direction: column; }
+    .btn { justify-content: center; }
+    .card { font-size: 0.78rem; padding: 6px 10px; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>FLEX Attendance Card Sort</h1>
+    <p class="subtitle">CS3014 · G06-hat · D4 Information Architecture</p>
+    <div class="pid-row">
+      <label for="pid">Participant</label>
+      <input type="text" id="pid" placeholder="e.g. P1">
+    </div>
+  </header>
+
+  <div class="prompt">
+    <strong>Read this to the participant:</strong>
+    Group these cards in whatever way makes sense to you, and give each group a name. There are no right or wrong answers. You may make as many or as few groups as you like, leave a card on its own, or add a card if something is missing.
+  </div>
+
+  <div class="how" id="howTo">
+    <strong style="font-weight:600;">How it works:</strong>
+    ① Tap a card to select it &nbsp;→&nbsp; ② Tap a group to place it, or tap <em>New group</em> to create one &nbsp;→&nbsp; ③ Name each group. To return a card, select it and tap the card bank.
+  </div>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Card bank</h2>
+      <span class="badge" id="bankBadge"></span>
+    </div>
+    <div class="bank" id="bank"></div>
+  </section>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="newGroupBtn" disabled>+ New group</button>
+    <button class="btn btn-sm" id="addCardBtn">+ Add card</button>
+  </div>
+
+  <section class="section">
+    <h2>Groups</h2>
+    <div id="groups"></div>
+    <div class="group hard" id="hardGroup">
+      <div class="group-head">
+        <input class="group-name" value="Hard to place" readonly>
+        <span class="badge" id="hardBadge"></span>
+      </div>
+      <div class="group-cards" id="hardCards"></div>
+    </div>
+  </section>
+
+  <section class="results" id="resultsBox">
+    <div class="results-head">
+      <h2>Results</h2>
+      <button class="btn btn-sm btn-primary" id="copyBtn">Copy</button>
+    </div>
+    <pre id="resultsPre"></pre>
+  </section>
+
+  <div class="reset-row">
+    <button class="btn" id="resetBtn">Reset for next participant</button>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_CARDS = [
+    "See attendance across all my courses",
+    "Find a specific course",
+    "Check a course's attendance percentage",
+    "See classes attended and classes held",
+    "See how many more classes I can miss",
+    "Find the date I was last absent",
+    "Review all past absences",
+    "Check when attendance was last updated",
+    "Refresh attendance data",
+    "Understand why attendance could not be refreshed",
+    "Try refreshing after an error"
+  ];
+
+  let cards, userGroups, selected, gid;
+
+  const $ = (s) => document.querySelector(s);
+  const bankEl = $("#bank");
+  const groupsEl = $("#groups");
+  const hardCardsEl = $("#hardCards");
+  const newGroupBtn = $("#newGroupBtn");
+  const resultsPre = $("#resultsPre");
+  const pidInput = $("#pid");
+
+  function init() {
+    cards = DEFAULT_CARDS.map((t, i) => ({ id: "c" + i, text: t, custom: false, group: null }));
+    userGroups = [];
+    selected = null;
+    gid = 0;
+    groupsEl.innerHTML = "";
+    render();
+    pidInput.value = "";
+  }
+
+  function findCard(id) { return cards.find((c) => c.id === id); }
+
+  function setSelected(id) {
+    selected = selected === id ? null : id;
+    newGroupBtn.disabled = !selected;
+    document.querySelectorAll(".card").forEach((el) => {
+      el.classList.toggle("selected", el.dataset.cid === selected);
+    });
+    bankEl.classList.toggle("drop-target", !!selected && findCard(selected)?.group !== null);
+    document.querySelectorAll(".group-cards").forEach((el) => {
+      el.classList.toggle("drop-target", !!selected);
+    });
+  }
+
+  function moveCard(cardId, groupId) {
+    const c = findCard(cardId);
+    if (c) c.group = groupId;
+    selected = null;
+    newGroupBtn.disabled = true;
+    render();
+  }
+
+  function makeCardEl(card) {
+    const el = document.createElement("span");
+    el.className = "card" + (card.custom ? " custom" : "") + (selected === card.id ? " selected" : "");
+    el.textContent = card.text;
+    el.dataset.cid = card.id;
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.addEventListener("click", (e) => { e.stopPropagation(); setSelected(card.id); });
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(card.id); } });
+    return el;
+  }
+
+  function render() {
+    renderBank();
+    renderGroups();
+    renderResults();
+  }
+
+  function renderBank() {
+    bankEl.innerHTML = "";
+    const inBank = cards.filter((c) => c.group === null);
+    if (inBank.length === 0) {
+      const msg = document.createElement("span");
+      msg.className = "bank-empty";
+      msg.textContent = "All cards placed";
+      bankEl.appendChild(msg);
+    } else {
+      inBank.forEach((c) => bankEl.appendChild(makeCardEl(c)));
+    }
+    $("#bankBadge").textContent = inBank.length + " remaining";
+  }
+
+  function renderGroups() {
+    groupsEl.innerHTML = "";
+    userGroups.forEach((g) => {
+      const gc = cards.filter((c) => c.group === g.id);
+      const div = document.createElement("div");
+      div.className = "group";
+      div.innerHTML =
+        '<div class="group-head">' +
+          '<input class="group-name" data-gid="' + g.id + '" placeholder="Name this group…" value="' + g.name.replace(/"/g, "&quot;") + '">' +
+          '<span class="badge">' + gc.length + "</span>" +
+          '<button class="del-group" data-del="' + g.id + '" title="Delete group">×</button>' +
+        "</div>" +
+        '<div class="group-cards' + (selected ? " drop-target" : "") + '" data-gid="' + g.id + '"></div>';
+
+      const area = div.querySelector(".group-cards");
+      if (gc.length === 0) {
+        const msg = document.createElement("span");
+        msg.className = "group-cards-empty";
+        msg.textContent = "Tap to place selected card here";
+        area.appendChild(msg);
+      } else {
+        gc.forEach((c) => area.appendChild(makeCardEl(c)));
+      }
+
+      area.addEventListener("click", (e) => {
+        if (selected && (e.target === area || e.target.classList.contains("group-cards-empty"))) {
+          moveCard(selected, g.id);
+        }
+      });
+
+      div.querySelector('[data-gid="' + g.id + '"].group-name').addEventListener("input", (e) => {
+        g.name = e.target.value;
+        renderResults();
+      });
+
+      div.querySelector('[data-del="' + g.id + '"]').addEventListener("click", () => {
+        cards.forEach((c) => { if (c.group === g.id) c.group = null; });
+        userGroups = userGroups.filter((x) => x.id !== g.id);
+        selected = null;
+        render();
+      });
+
+      groupsEl.appendChild(div);
+    });
+
+    // Hard to place
+    const hc = cards.filter((c) => c.group === "hard");
+    hardCardsEl.innerHTML = "";
+    if (hc.length === 0) {
+      const msg = document.createElement("span");
+      msg.className = "group-cards-empty";
+      msg.textContent = "Tap to place selected card here";
+      hardCardsEl.appendChild(msg);
+    } else {
+      hc.forEach((c) => hardCardsEl.appendChild(makeCardEl(c)));
+    }
+    hardCardsEl.className = "group-cards" + (selected ? " drop-target" : "");
+    $("#hardBadge").textContent = hc.length || "";
+  }
+
+  function renderResults() {
+    const pid = pidInput.value.trim() || "(no code)";
+    const lines = [];
+    lines.push("Card Sort Results — Participant: " + pid);
+    lines.push("Date: " + new Date().toLocaleDateString());
+    lines.push("─".repeat(48));
+    lines.push("");
+
+    userGroups.forEach((g, i) => {
+      const gc = cards.filter((c) => c.group === g.id);
+      lines.push("Group " + (i + 1) + ": " + (g.name || "(unnamed)"));
+      if (gc.length === 0) { lines.push("  (empty)"); }
+      else { gc.forEach((c) => lines.push("  • " + c.text + (c.custom ? " [added]" : ""))); }
+      lines.push("");
+    });
+
+    const hc = cards.filter((c) => c.group === "hard");
+    if (hc.length) {
+      lines.push("Hard to place:");
+      hc.forEach((c) => lines.push("  • " + c.text + (c.custom ? " [added]" : "")));
+      lines.push("");
+    }
+
+    const ub = cards.filter((c) => c.group === null);
+    if (ub.length) {
+      lines.push("Ungrouped (" + ub.length + "):");
+      ub.forEach((c) => lines.push("  • " + c.text));
+      lines.push("");
+    }
+
+    lines.push("─".repeat(48));
+    lines.push("Cards: " + cards.length + " (" + cards.filter((c) => c.custom).length + " added by participant)");
+    lines.push("Groups: " + userGroups.length);
+
+    resultsPre.textContent = lines.join("\n");
+  }
+
+  // Bank click — return card
+  bankEl.addEventListener("click", (e) => {
+    if (selected && (e.target === bankEl || e.target.classList.contains("bank-empty"))) {
+      moveCard(selected, null);
+    }
+  });
+
+  // Hard to place click
+  hardCardsEl.addEventListener("click", (e) => {
+    if (selected && (e.target === hardCardsEl || e.target.classList.contains("group-cards-empty"))) {
+      moveCard(selected, "hard");
+    }
+  });
+
+  // New group
+  newGroupBtn.addEventListener("click", () => {
+    if (!selected) return;
+    const id = "g" + ++gid;
+    userGroups.push({ id: id, name: "" });
+    moveCard(selected, id);
+    const ni = groupsEl.querySelector('[data-gid="' + id + '"].group-name');
+    if (ni) ni.focus();
+  });
+
+  // Add custom card
+  $("#addCardBtn").addEventListener("click", () => {
+    const text = window.prompt("Card text:");
+    if (text && text.trim()) {
+      cards.push({ id: "cx" + Date.now(), text: text.trim(), custom: true, group: null });
+      render();
+    }
+  });
+
+  // Copy
+  $("#copyBtn").addEventListener("click", () => {
+    const btn = $("#copyBtn");
+    navigator.clipboard.writeText(resultsPre.textContent).then(() => {
+      btn.textContent = "✓ Copied";
+      setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+    }).catch(() => {
+      resultsPre.focus();
+      const range = document.createRange();
+      range.selectNodeContents(resultsPre);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+
+  // Reset
+  $("#resetBtn").addEventListener("click", () => {
+    if (cards.some((c) => c.group !== null) || userGroups.length > 0) {
+      const yes = window.confirm("Reset everything for the next participant?");
+      if (!yes) return;
+    }
+    init();
+  });
+
+  // Participant code → results
+  pidInput.addEventListener("input", renderResults);
+
+  init();
+</script>

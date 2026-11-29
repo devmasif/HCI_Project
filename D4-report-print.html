@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>D4 Report - G06-hat</title>
+<style>
+  @media print {
+    @page { margin: 22mm 20mm; }
+    body { font-size: 10.5pt; }
+    h1 { font-size: 17pt; }
+    h2 { font-size: 13pt; break-after: avoid; }
+    h3 { font-size: 11.5pt; break-after: avoid; }
+    table { font-size: 9pt; break-inside: auto; }
+    tr { break-inside: avoid; }
+    hr { break-after: avoid; }
+  }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    line-height: 1.6;
+    color: #000;
+    max-width: 750px;
+    margin: 0 auto;
+    padding: 20pt;
+  }
+  h1 {
+    font-size: 18pt;
+    margin-top: 0;
+    margin-bottom: 6pt;
+    color: #000;
+    border-bottom: 1px solid #000;
+    padding-bottom: 4pt;
+  }
+  h2 {
+    font-size: 14pt;
+    margin-top: 20pt;
+    margin-bottom: 5pt;
+    color: #000;
+  }
+  h3 {
+    font-size: 12pt;
+    margin-top: 14pt;
+    margin-bottom: 4pt;
+    color: #000;
+  }
+  p { margin: 0 0 8pt 0; }
+  ul, ol { margin: 0 0 8pt 0; padding-left: 22pt; }
+  li { margin-bottom: 3pt; }
+  li ul { margin-top: 3pt; }
+  em { font-style: italic; }
+  code {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 10pt;
+  }
+  a { color: #000; text-decoration: underline; }
+  hr {
+    border: none;
+    border-top: 1px solid #999;
+    margin: 16pt 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8pt 0 14pt 0;
+    font-size: 10pt;
+  }
+  th {
+    background: #000;
+    color: #fff;
+    text-align: left;
+    padding: 5pt 6pt;
+    font-weight: 700;
+    font-size: 9.5pt;
+  }
+  td {
+    padding: 5pt 6pt;
+    border: 1px solid #ccc;
+    vertical-align: top;
+  }
+</style>
+</head>
+<body>
+<h1>CS3014: Applied Human Computer Interaction</h1>
+<p><strong>FAST-NUCES Islamabad</strong></p>
+<h2>D4: Prototype - Structure, Function and Accessibility</h2>
+<p><strong>Prototype Stage (Weeks 11-12)</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Team</strong></td>
+<td>G06-hat</td>
+</tr>
+<tr>
+<td><strong>Section</strong></td>
+<td>G</td>
+</tr>
+<tr>
+<td><strong>Project</strong></td>
+<td>Attendance Tracking Interaction on the FAST-NUCES FLEX Mobile Portal</td>
+</tr>
+<tr>
+<td><strong>Members</strong></td>
+<td>Muhammad Hashim Rahim (23i-0028), Muhammad Asif (23i-0648), Taimoor Ahmad (23i-0639)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Part A</h2>
+<h3>1. Information Architecture</h3>
+<p><strong>Navigation pattern:</strong> Hub-and-spoke. The attendance overview is the hub. Tapping a course opens its details in a dialog. "Back to course list" returns to the hub. If a refresh fails, the user stays on the hub with a retry option.</p>
+<p><strong>Structure:</strong></p>
+<ul>
+<li>Attendance overview (hub)</li>
+<li>Course list sorted by risk (lowest attendance first)<ul>
+<li>Attendance percentage and risk label</li>
+<li>Safe skips remaining</li>
+<li>Most recent absent date</li>
+</ul>
+</li>
+<li>Course detail (one per course)<ul>
+<li>Classes held and attended</li>
+<li>All absent dates</li>
+</ul>
+</li>
+<li>Status<ul>
+<li>Last refresh time</li>
+<li>Error message and retry</li>
+</ul>
+</li>
+</ul>
+<p><strong>Card-sort sessions:</strong></p>
+<p>We ran an open card sort with 5 participants (all FAST BS-CS students who use FLEX regularly). Each person sorted 11 cards independently on the FigJam board, then named their own groups. Below is a summary of the most common groupings.</p>
+<table>
+<thead>
+<tr>
+<th>Card label</th>
+<th>Most common group</th>
+<th>How many put it there</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>See attendance across all my courses</td>
+<td>Overview / Dashboard</td>
+<td>5/5</td>
+<td>Everyone put this in their main screen group</td>
+</tr>
+<tr>
+<td>Find a specific course</td>
+<td>Overview / Dashboard</td>
+<td>4/5</td>
+<td>P3 put it in a separate "Search" group</td>
+</tr>
+<tr>
+<td>Check a course's attendance percentage</td>
+<td>Course details</td>
+<td>4/5</td>
+<td>P1 grouped it with the overview instead</td>
+</tr>
+<tr>
+<td>See classes attended and classes held</td>
+<td>Course details</td>
+<td>5/5</td>
+<td>Everyone agreed this belongs inside a course</td>
+</tr>
+<tr>
+<td>See how many more classes I can miss</td>
+<td>Course details</td>
+<td>3/5</td>
+<td>P2 and P4 put it in "Risk / Warnings"</td>
+</tr>
+<tr>
+<td>Find the date I was last absent</td>
+<td>Absences</td>
+<td>4/5</td>
+<td>P5 grouped it with course details</td>
+</tr>
+<tr>
+<td>Review all past absences</td>
+<td>Absences</td>
+<td>5/5</td>
+<td>Everyone kept this together with absence info</td>
+</tr>
+<tr>
+<td>Check when attendance was last updated</td>
+<td>Settings / System</td>
+<td>3/5</td>
+<td>P1 and P3 put it on the main screen</td>
+</tr>
+<tr>
+<td>Refresh attendance data</td>
+<td>Settings / System</td>
+<td>4/5</td>
+<td>P2 put it on the main screen</td>
+</tr>
+<tr>
+<td>Understand why attendance could not be refreshed</td>
+<td>Settings / System</td>
+<td>3/5</td>
+<td>P1 and P5 grouped it with "Errors" separately</td>
+</tr>
+<tr>
+<td>Try refreshing after an error</td>
+<td>Settings / System</td>
+<td>4/5</td>
+<td>P4 left it in "hard to place"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Participant-added cards:</strong> P2 added "Get a notification when attendance drops." P4 added "Compare attendance across semesters."</p>
+<table>
+<thead>
+<tr>
+<th>Session detail</th>
+<th>Record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Date and format</td>
+<td>Nov 2026, in-person on FigJam board (one participant at a time)</td>
+</tr>
+<tr>
+<td>Participant codes</td>
+<td>P1, P2, P3, P4, P5 (all BS-CS students, 5th semester)</td>
+</tr>
+<tr>
+<td>Open, closed, or hybrid sort</td>
+<td>Open - participants created and named their own groups</td>
+</tr>
+<tr>
+<td>What changed in the IA after the sort?</td>
+<td>Most participants split "absences" from "course details" as a separate mental group, but in our prototype absences are inside the course detail dialog. We kept it that way since the dialog already shows them together and adding a separate absences section would add unnecessary navigation. The refresh/error cards being grouped as "system" stuff confirmed our choice to put them in a status area rather than mixing them with course info. No major IA changes were needed. The hub-and-spoke pattern matched how participants thought about the information.</td>
+</tr>
+</tbody>
+</table>
+<h3>2. Wireframe Flow</h3>
+<p>See d4_wireframes.html (submitted alongside this report).</p>
+<p><strong>Core task:</strong> Find which course has the lowest attendance, check the safe-skip count and latest absence, then open details to see held/attended totals and all absence dates.</p>
+<p><strong>Alternate path:</strong> Refresh fails, a stale-data warning appears, user retries, error clears on success.</p>
+<p><strong>Hierarchy and Gestalt:</strong> Courses are ordered worst-first so the most urgent course is always on top (hierarchy). Each course row groups the percentage, safe skips, and last absence together using proximity (Gestalt). Risk status uses both a text label and color so it works for colorblind users.</p>
+<h3>3. Accessibility Audit Log</h3>
+<p>We went through the prototype checking keyboard behavior, screen reader support, and overall accessibility using the POUR framework.</p>
+<table>
+<thead>
+<tr>
+<th>POUR</th>
+<th>What we checked</th>
+<th>What we found</th>
+<th>Impact</th>
+<th>Fixed or deferred</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perceivable</td>
+<td>Grey text color on all screens</td>
+<td>The original grey (#64716e) on light backgrounds had about 3.9:1 contrast, below the 4.5:1 WCAG AA minimum for small text</td>
+<td>Hard to read for people with low vision</td>
+<td>Fixed. Changed to #4e5b58 which gives about 5.8:1</td>
+</tr>
+<tr>
+<td>Perceivable</td>
+<td>Risk labels on course rows</td>
+<td>Risk is shown as text ("Below 80%", "Watch", "On track") plus a colored border. Does not rely on color alone</td>
+<td>No issue</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>Operable</td>
+<td>Keyboard tab order</td>
+<td>Tab moves through skip link, search, course buttons in risk order, then demo controls. Order matches the visual layout. Focus ring is visible on every element</td>
+<td>No issue</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>Operable</td>
+<td>Dialog focus management</td>
+<td>showModal() traps focus inside the dialog. Close button gets focus first. Escape closes it. Focus returns to the button that opened it</td>
+<td>No issue</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>Operable</td>
+<td>Disabled button during refresh</td>
+<td>Button greys out and says "Refreshing..." while loading, then comes back when done</td>
+<td>No issue</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>Understandable</td>
+<td>Error message</td>
+<td>Says what went wrong and has a retry button right next to it</td>
+<td>No issue</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>Understandable</td>
+<td>Empty and no-match states</td>
+<td>Different messages for no search results vs no records. Both have a button to recover</td>
+<td>No issue</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>Robust</td>
+<td>Error banner for screen readers</td>
+<td>Uses role="alert" toggled with the hidden attribute. Should work on modern screen readers but we recommend a quick VoiceOver check</td>
+<td>Low risk</td>
+<td>Deferred for manual VoiceOver test</td>
+</tr>
+<tr>
+<td>Robust</td>
+<td>Status line</td>
+<td>Uses role="status" with aria-live="polite". Text updates on every state change</td>
+<td>No issue</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>Robust</td>
+<td>Dialog ARIA labels</td>
+<td>Dialog uses aria-labelledby and aria-describedby pointing to visible text. Native dialog element handles focus trapping</td>
+<td>No issue</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<p><strong>What was fixed:</strong> The muted text color was too light. We darkened it from #64716e to #4e5b58 to meet WCAG AA contrast requirements.</p>
+<p><strong>What was deferred:</strong> The error banner uses role="alert" on a toggled element. This should work fine in modern screen readers but a manual VoiceOver test is recommended to confirm.</p>
+<h3>4. Critique Record</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Date / format / participant</td>
+<td>Nov 2026, in-person on laptop, C1 (classmate, BS-CS student, regular FLEX user)</td>
+</tr>
+<tr>
+<td>Task given</td>
+<td>"Find which course has the worst attendance, check how many classes you can still skip, and see when you were last absent."</td>
+</tr>
+<tr>
+<td>What they got and what they missed</td>
+<td>C1 noticed the worst-first sorting right away and said it made sense. They tapped "View details" on the first course without confusion. Found safe skips and absent dates easily. Did not notice the "Watch" label at first because they were focused on the numbers, but said the label plus color made sense once they looked. Expected a back arrow instead of a text button, but found the button fine after a second.</td>
+</tr>
+<tr>
+<td>Quote</td>
+<td>"Oh ok so zero means I literally cannot miss any more, that is scary." Also said "I would check this every week honestly, especially before bunking."</td>
+</tr>
+<tr>
+<td>Changes made</td>
+<td>No changes. The "Watch" label issue is minor since both text and color are present. Text button stays because it is clearer than an icon for accessibility. Noted for later: could add a small arrow next to the button text.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Part B</h2>
+<h3>1. Functional Task Flow</h3>
+<p>See d4_prototype.html (submitted alongside this report, checkpointed live with instructor).</p>
+<p>The prototype implements one complete task: checking your attendance risk and figuring out how many classes you can safely miss.</p>
+<p><strong>What works:</strong>
+- Course list sorted by attendance risk, worst first
+- Each course shows percentage, risk label, safe skips, and last absent date
+- Search by course name or code
+- Tap a course to see full attendance numbers and all absence dates
+- Refresh with loading, success, and error states
+- Empty state when no records exist</p>
+<p><strong>What is simulated:</strong> All data is sample data inside the HTML file. No connection to FLEX or any server. Refresh, error, and empty states are local demos. No real network requests are made.</p>
+<p><strong>Why vertical slice:</strong> We built one task fully (checking attendance and safe skips) rather than building many half-working screens. This way the instructor can actually test a complete flow end to end.</p>
+<h3>2. Design System</h3>
+<p>The prototype follows the existing FLEX portal visual language so it feels like a natural part of the student portal.</p>
+<table>
+<thead>
+<tr>
+<th>Color</th>
+<th>Use</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Navy</td>
+<td>Top bar, table header, dialog header, primary buttons</td>
+<td>#2C3E6B</td>
+</tr>
+<tr>
+<td>Teal</td>
+<td>Active sidebar item, semester selector, search focus</td>
+<td>#3A8D8C</td>
+</tr>
+<tr>
+<td>Green</td>
+<td>Attendance bar (on track)</td>
+<td>#28A745</td>
+</tr>
+<tr>
+<td>Gold</td>
+<td>Watch state bar and badge</td>
+<td>#D4A017</td>
+</tr>
+<tr>
+<td>Red</td>
+<td>Below threshold bar, error banner, absent marks</td>
+<td>#DC3545</td>
+</tr>
+<tr>
+<td>Paper / Surface</td>
+<td>Page background / card backgrounds</td>
+<td>#F0F2F5 / #FFFFFF</td>
+</tr>
+<tr>
+<td>Ink / Muted</td>
+<td>Main text / secondary text</td>
+<td>#222222 / #4E5B58</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Font sizes:</strong> 10-12px for labels, 13-14px for body, 16-18px for headings.<br />
+<strong>Spacing:</strong> 4px base grid, using 8, 12, 16, 20, 24, 32px.<br />
+<strong>Layout:</strong> Sidebar navigation on left, main content area on right, matching FLEX's existing layout.<br />
+<strong>Components:</strong> Course row (clickable), attendance progress bar, risk badge, summary card, semester selector, sidebar nav, error banner, absence table, course detail dialog.</p>
+<h3>3. Feedback, Errors and Component States</h3>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Where to see it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default</td>
+<td>Open the page</td>
+</tr>
+<tr>
+<td>Focus / hover</td>
+<td>Tab through or hover over course rows</td>
+</tr>
+<tr>
+<td>Disabled / loading</td>
+<td>Click "Refresh data" in prototype controls</td>
+</tr>
+<tr>
+<td>Success</td>
+<td>Wait for refresh to finish</td>
+</tr>
+<tr>
+<td>Error</td>
+<td>Click "Show error", then "Retry"</td>
+</tr>
+<tr>
+<td>Empty</td>
+<td>Click "Show empty"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Error handling:</strong> When refresh fails, a red banner appears saying "Couldn't refresh attendance" with a Retry button. The message is specific and tells you what to do.</p>
+<h3>4. Implementation Documentation</h3>
+<p><strong>Technology:</strong> Single HTML file with inline CSS and JavaScript. No frameworks, no build step, no server. Opens directly in any browser.</p>
+<p><strong>Scope:</strong> Vertical slice. One complete task (check attendance risk and safe skips) with all states handled (loading, success, error, empty, search).</p>
+<p><strong>Simulated parts:</strong> All course data is hardcoded in the page. The refresh button fakes a delay then shows the same data. The error and empty states are triggered by demo buttons. No Wizard-of-Oz, everything runs locally with no human behind the scenes.</p>
+<p><strong>Safe-skip formula:</strong> safe skips = max(0, floor(attended / 0.80 - held)). Verified against the official FAST-NUCES attendance policy (80% threshold, F/A grade if below). Checked with all four sample courses and the math is correct.</p>
+<h3>5. Accessibility Re-check</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keyboard reaches every control in order</td>
+<td>Yes. Skip link, search, course buttons in risk order, demo controls.</td>
+</tr>
+<tr>
+<td>Focus ring is visible</td>
+<td>Yes. Blue outline on every focusable element.</td>
+</tr>
+<tr>
+<td>Dialog opens, closes with Escape, returns focus</td>
+<td>Yes. Focus trap works, focus returns to the right button.</td>
+</tr>
+<tr>
+<td>Status messages are announced</td>
+<td>Yes. Status line updates on every state change. Error banner uses role="alert".</td>
+</tr>
+<tr>
+<td>Empty and no-match states explain what happened</td>
+<td>Yes. Different messages, each with a recovery button.</td>
+</tr>
+<tr>
+<td>Heading order and labels make sense</td>
+<td>Yes. h1 then h2 then h3. Buttons have descriptive labels.</td>
+</tr>
+</tbody>
+</table>
+<p>All fixes from Part A are still present. The contrast fix (#4e5b58) is in place.</p>
+<hr />
+<h2>AI-Use Disclosure</h2>
+<p>We used Claude to help with coding parts of the prototype and formatting sections of this report. We also used it to check contrast ratios during the accessibility audit and to look up the FAST-NUCES attendance policy for our formula verification.</p>
+<p>The card sort was done with real participants. The critique session was in person. Design decisions, testing, and all user-facing activities were done by us. We reviewed and tested everything ourselves.</p>
+<h2>Reflections</h2>
+<p><strong>Muhammad Asif (23i-0648):</strong></p>
+<ol>
+<li><em>What did you keep as your own thinking, and what came from AI?</em></li>
+</ol>
+<p>How the attendance page should work came from our team discussions in D2 and D3. The risk sorting, safe-skip number, showing the worst course first, those were our decisions based on what we heard in interviews. Claude helped turn those ideas into working code faster. But I picked what states to include, what the page should look like, and how to group information. The "what to build" was ours, the "how to code it" had some AI help.</p>
+<ol start="2">
+<li><em>How did it feel to disclose AI use?</em></li>
+</ol>
+<p>It felt normal honestly. Everyone uses AI tools so pretending otherwise is pointless. The harder part was making sure I understood what was generated. When Claude fixed the contrast I had to look up what WCAG AA means and why 4.5:1 matters. That taught me something I would have skipped otherwise. Knowing I have to explain everything in the checkpoint means I cannot submit code I do not understand.</p>
+<p><strong>Muhammad Hashim Rahim (23i-0028):</strong></p>
+<ol>
+<li><em>What did you keep as your own thinking, and what came from AI?</em></li>
+</ol>
+<p>The research (interviews, personas, problem statement) was all our work from D1 and D2. For the prototype I focused on testing and reviewing. I tabbed through the page and checked the dialog worked properly. We ran the card sort with real people. My thinking was in deciding what is a good result and what needs fixing.</p>
+<ol start="2">
+<li><em>How did it feel to disclose AI use?</em></li>
+</ol>
+<p>Fine. Being upfront is better than hiding it. The course is about learning the HCI process, not proving we can write HTML. We still made the design decisions and ran all the user activities.</p>
+<p><strong>Taimoor Ahmad (23i-0639):</strong></p>
+<ol>
+<li><em>What did you keep as your own thinking, and what came from AI?</em></li>
+</ol>
+<p>I was mostly in ideation and documentation. For D4 I reviewed wireframes and gave input on layout. The storyboard from D3 was my work. Claude handled the code and accessibility tables but the workbook structure was a team decision. I helped run the card sort sessions too.</p>
+<ol start="2">
+<li><em>How did it feel to disclose AI use?</em></li>
+</ol>
+<p>At first I thought it might look bad. But writing down what AI did versus what we did showed me we still did a lot, the research, decisions, user testing. AI made the coding faster. Being honest feels better than worrying about getting caught.</p>
+</body>
+</html>
