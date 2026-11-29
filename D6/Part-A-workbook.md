@@ -1,0 +1,61 @@
+# G06-HAT · D6 Part A
+
+**Project:** Attendance Tracking on the FAST-NUCES FLEX Mobile Portal  
+**Artifact:** [Revised prototype](d6_prototype.html)  
+**Status:** Prototype changes and this evidence-linked review draft are prepared. The team’s own responsible-design review and final confirmation are still required by D6; this document does not claim that sign-off has happened.
+
+## 1. Revised prototype
+
+The prototype is based on the D4 build and responds to D5B’s findings. It uses hard-coded demonstration records and has no FLEX connection. Course cards are ordered from lowest attendance upward; selecting a card opens its absence history.
+
+## 2. Iteration log
+
+| Change | D5B finding and evidence | What changed in the prototype | Implementation check |
+|---|---|---|---|
+| Show the most recent absence inline | **ISS-02 / DED-01; D2 R1.** Participants had to open course details to find the date; P1 described the extra step. | Each course card shows the most recent date from that course’s sample absence list. | Confirmed in the desktop Chrome view; participant follow-up remains open. |
+| Give each course control a useful accessible name | **ISS-01 / DED-02.** P5 using TalkBack heard a generic action and needed a prompt to identify the course information. | The interactive course row’s accessible name includes course code/name, attendance percentage, risk, safe skips and last absence. | Desktop Chrome accessibility tree exposes the full name; TalkBack/VoiceOver verification remains open. |
+| Clarify zero safe skips | **ISS-03.** D5 observed hesitation and concern about what a zero meant. | At 80% with zero skips, the card says the next absence drops below 80%. The priority panel explains the consequence. | Zero-skip wording confirmed in desktop Chrome; comprehension follow-up remains open. |
+| Explain dialog relationship and orient focus | **ISS-04.** The dialog initially announced its close control before the course context. | Course rows declare a dialog relationship; opening details focuses the course title; closing returns focus to the opener. | Desktop Chrome accessibility tree showed title focus on open and focus returned to the row after Escape; full keyboard and screen-reader verification remains open. |
+| Show refresh recency and honest data source | **ISS-05.** Participants could not tell how current cached values were after a refresh error. | The error and status messages report the last *simulated* refresh and explicitly say sample data remain and no live FLEX data are available. | Simulated error message and timestamp confirmed in desktop Chrome; no real cache or network was tested. |
+| Remove fixed-list search and give course risk more room | **ISS-06.** Search was unnecessary screen debt for the fixed four-course semester list. | Removed the search input. Reworked the hierarchy around summary counts, a lowest-attendance priority panel, and responsive course cards ordered by attendance. | Desktop review found the course-history cue overlapped the metric tiles. CSS now gives the cue its own grid row; re-render and mobile-width review remain open. |
+| Strengthen the warning badge boundary | **ISS-07.** D5 measured the watch badge boundary/background contrast at approximately 2.8:1 against white. | Added a darker border to the watch badge while retaining its text label and warm background. | CSS updated; verify the final rendered badge and contrast in the follow-up check. |
+| Avoid exposing a named identity in a sample-data demo | **D5B ISS-05 (transparency); Part A privacy review.** Extending D5’s concern that users may mistake displayed records for current account data, the personal greeting made a demo account look more identifiable than necessary. This privacy implication is an inference from that finding. | Replaced the named greeting and matching initials with generic “Student view”/“ST”; the page and refresh states label the data as a demo. | Source text checked; confirm all screenshots/recordings and sample records are synthetic before sharing. |
+| Handle an already-below-threshold priority course honestly | **ISS-03.** The zero-skip finding shows that threshold wording affects interpretation; a “remaining before falling below” message is misleading once already below. | Priority panel now states that the course is already below 80% and directs the student to official FLEX records and course policy. | Conditional message is present; browser verification still needed. |
+
+## 3. Responsible-design impact analysis
+
+**Scope reviewed:** the attendance overview, attendance percentage and 80% safe-skip estimate, inline absence dates and course details, simulated refresh/error states, sample records, and AI-assisted implementation/documentation. This prototype is a demonstration, not a connected student-information system. The statements below identify risks from the design; **the team must discuss, amend where needed, and affirm these judgments itself before submission.**
+
+| Dimension | Project-specific impact and risk identified | Mitigation implemented or required |
+|---|---|---|
+| **Privacy** | Attendance history is sensitive education information. A personally named greeting was present even though the prototype uses sample data. If any sample value, date, screenshot, or recording came from a real student, the demo could disclose identifiable information. | The greeting and initials have been generalized. Keep the demo disconnected from FLEX; verify every record and artifact is synthetic before sharing. Minimize access to research notes and use participant codes. Do not send participant notes or identifiable attendance data to AI tools. |
+| **Agency** | “Safe skips” can sound like advice to miss class, and a prominent lowest-course panel may pressure or alarm a student. An unclear zero can obscure the student’s actual options. | Describe the number as a calculation against the 80% threshold, explain zero and already-below cases, and avoid prescribing attendance decisions. Ask participants whether they understand the number as an estimate rather than advice. |
+| **Transparency** | This is not connected to FLEX. A current-looking timestamp, sample values, or institutional styling could nevertheless be taken as live account information. The exact course policy/formula may differ. | Label the view and timestamp as demo/simulated; disclose the absence of a live source. Before any real deployment, state the source, formula, update time, stale-data state, and applicable policy clearly. |
+| **Bias** | A single threshold and formula may not represent different course rules, labs, excused absences, corrections, or delayed faculty uploads. The four fixed sample courses do not establish that the design works for all course types or students. | Treat the displayed calculation as an estimate. Validate course-specific rules with the institution and test with a broader range of students and course types before real use. Provide a way to identify missing/corrected records in a production system. |
+| **Fairness** | Incorrect or delayed records can affect students differently. A screen-reader user may receive less information if the accessible name, dialog focus, or keyboard behavior does not work as intended. | Preserve equivalent key information in the accessible name and keyboard interaction; verify with assistive technology and disabled users. Do not use this prototype or its estimate to determine grades, eligibility, or disciplinary outcomes. |
+| **Potential harms** | A stale or wrong count could create false reassurance, anxiety, or a student relying on an estimate that causes them to cross a course threshold. An already-below-threshold status may be distressing. | Keep the demo clearly identified. In a real system, show recency and data-quality warnings, explain the boundary and calculation, and direct students to official FLEX records/course policy. Review tone with students and avoid presenting the estimate as a guarantee. |
+
+### Team confirmation record — required before submission
+
+The D6 brief requires the impact analysis to reflect the team’s own genuine review. The authoring assistant cannot provide or attest to that team judgment. Complete this record after the team discusses all six rows:
+
+- Team reviewer(s): **[team to enter]**
+- Review date: **[team to enter]**
+- Confirm each risk and mitigation above, or record the team’s edits here: **[team to complete]**
+- Confirm all prototype records, screenshots, and recordings are synthetic and contain no participant or real student data: **[team to confirm]**
+- Confirm what participant data, if any, were shared with AI tools: **[team to state accurately]**
+
+## AI-use note
+
+ChatGPT (Codex) was used to inspect project materials, revise the HTML/CSS/JavaScript prototype, and draft this change log and responsible-design analysis. The prototype changes are traceable to the listed D5B findings; the team must check that trace against its submitted D5B, verify the running interface, confirm data provenance, and make/affirm the final impact-analysis judgments. No participant data were intentionally supplied to the AI during this work. Each team member must write their own Part B reflection and prepare their own viva answers.
+
+## Remaining Part A sign-off
+
+- [x] Revised prototype source includes the prioritized D5-linked changes.
+- [x] Iteration log maps each recorded change to a D5B finding and states what changed.
+- [x] All six impact dimensions have project-specific risks and mitigations for team review.
+- [ ] Team has reviewed and affirmed the impact analysis and synthetic-data provenance.
+- [x] Inline JavaScript passes `node --check`; this confirms syntax only, not interaction behavior.
+- [x] Desktop Chrome review covered the dashboard, inline data, course dialog, title focus, Escape close/focus return, and simulated error message before the final layout/contrast adjustments.
+- [ ] Re-render after the course-history cue overlap and warning-badge contrast fixes; confirm desktop spacing and badge appearance.
+- [ ] Mobile-width layout and TalkBack/VoiceOver behavior remain to be checked by the team.

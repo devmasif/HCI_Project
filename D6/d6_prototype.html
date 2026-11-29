@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174c3b">
+  <title>Attendance overview | FLEX Student</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172b24;
+      --muted: #52685e;
+      --line: #dce7e0;
+      --paper: #f3f7f4;
+      --surface: #fff;
+      --navy: #174c3b;
+      --navy-dark: #103a2d;
+      --teal: #287451;
+      --teal-soft: #e4f2e9;
+      --green: #23744e;
+      --green-bar: linear-gradient(90deg, #66b987, #388858);
+      --gold: #9a6208;
+      --gold-soft: #fff2d7;
+      --red: #a53c39;
+      --red-soft: #fff0ee;
+      --blue-info: #17a2b8;
+      --blue-info-bg: #d1ecf1;
+      --focus: #155e9a;
+      --sidebar-w: 80px;
+      --radius: 4px;
+      font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+
+    .skip-link {
+      position: absolute; top: 8px; left: 8px; z-index: 100;
+      padding: 8px 12px; transform: translateY(-200%);
+      color: #fff; background: var(--navy); border-radius: var(--radius);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    /* ── Top bar ── */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 52px; padding: 0 24px;
+      background: #fff; border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .topbar-logo { display: flex; align-items: center; gap: 6px; }
+    .topbar-logo svg { width: 28px; height: 28px; }
+    .topbar-title { font-size: 16px; font-weight: 600; color: var(--ink); }
+    .topbar-user { font-size: 13px; color: #555; display: flex; align-items: center; gap: 8px; }
+    .topbar-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--navy); color: #fff;
+      display: grid; place-items: center; font-size: 13px; font-weight: 700;
+    }
+
+    /* ── Layout ── */
+    .layout { display: flex; min-height: calc(100vh - 52px); }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: var(--sidebar-w); background: #fff;
+      border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center;
+      padding-top: 12px; gap: 4px; flex-shrink: 0;
+    }
+    .sidebar-item {
+      width: 64px; padding: 8px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      border: none; background: none; border-radius: 6px;
+      color: #666; font-size: 10px; font-weight: 500;
+      transition: background .12s;
+    }
+    .sidebar-item:hover { background: #f0f2f5; }
+    .sidebar-item.active { color: var(--teal); background: var(--teal-soft); font-weight: 700; }
+    .sidebar-item svg { width: 22px; height: 22px; }
+
+    /* ── Main content ── */
+    .main-content {
+      flex: 1; padding: 24px 32px 48px;
+      max-width: 1100px;
+    }
+
+    .page-title { text-align: center; font-size: 18px; font-weight: 600; margin: 0 0 16px; color: var(--ink); }
+
+    /* ── Semester selector ── */
+    .semester-row { text-align: center; margin-bottom: 20px; }
+    .semester-select {
+      padding: 7px 28px 7px 16px;
+      border: none; border-radius: 20px;
+      background: var(--teal); color: #fff;
+      font-weight: 600; font-size: 13px;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='white'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+    }
+
+    /* ── Summary cards ── */
+    .summary-cards {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 14px; margin-bottom: 20px;
+    }
+    .summary-card {
+      background: #fff; border-radius: 6px;
+      padding: 16px 18px; border: 1px solid var(--line);
+    }
+    .summary-card-label { font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: .3px; font-weight: 600; }
+    .summary-card-value { font-size: 26px; font-weight: 800; margin-top: 4px; }
+    .summary-card:first-child .summary-card-value { color: var(--gold); }
+    .summary-card:nth-child(2) .summary-card-value { color: var(--red); }
+
+    /* ── Search ── */
+    .search-bar {
+      margin-bottom: 16px; display: flex; justify-content: space-between; align-items: end; gap: 16px;
+    }
+    .search-bar h2 { margin: 0 0 2px; font-size: 15px; font-weight: 700; }
+    .search-bar p { margin: 0; font-size: 12px; color: #888; }
+    .search-input {
+      min-height: 36px; padding: 6px 12px;
+      border: 1px solid #ccc; border-radius: var(--radius);
+      width: 240px; font-size: 13px;
+    }
+    .search-input:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(58,141,140,.15); }
+    .search-input::placeholder { color: #aaa; }
+    .search-label { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; margin-bottom: 4px; display: block; }
+
+    /* ── Course table ── */
+    .course-table-header {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--navy); color: #fff;
+      padding: 10px 16px; border-radius: 4px 4px 0 0;
+      font-weight: 700; font-size: 14px;
+    }
+
+    .course-list { margin: 0; padding: 0; list-style: none; }
+    .course-row {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1fr 1fr;
+      align-items: center; gap: 12px;
+      padding: 14px 16px;
+      background: #fff;
+      border-bottom: 1px solid #e8e8e8;
+      border-left: 1px solid #e8e8e8;
+      border-right: 1px solid #e8e8e8;
+      cursor: pointer;
+      transition: background .12s;
+    }
+    .course-row:hover { background: #f5f8ff; }
+    .course-row:nth-child(even) { background: #f7fbfc; }
+    .course-row:nth-child(even):hover { background: #eaf1f5; }
+    .course-row:last-child { border-radius: 0 0 4px 4px; }
+
+    .course-name-cell {}
+    .course-code { margin: 0 0 1px; font-size: 11px; color: #888; font-weight: 600; letter-spacing: .3px; }
+    .course-name { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+
+    /* ── Attendance bar (like FLEX) ── */
+    .attendance-cell { display: flex; flex-direction: column; gap: 4px; }
+    .attendance-pct-row { display: flex; align-items: center; gap: 8px; }
+    .attendance-bar {
+      flex: 1; height: 20px; border-radius: 3px;
+      background: #e9ecef; overflow: hidden;
+    }
+    .attendance-fill {
+      height: 100%; border-radius: 3px;
+      background: var(--green-bar);
+      display: flex; align-items: center; justify-content: flex-end;
+      padding-right: 6px;
+      font-size: 11px; font-weight: 700; color: #fff;
+      min-width: 40px;
+      transition: width .4s ease-out;
+    }
+    .course-row[data-risk="watch"] .attendance-fill { background: linear-gradient(90deg, #f0c040, #d4a017); }
+    .course-row[data-risk="below"] .attendance-fill { background: linear-gradient(90deg, #e87c7c, #dc3545); }
+
+    .risk-badge {
+      display: inline-block; padding: 2px 8px;
+      border-radius: 3px; font-size: 11px; font-weight: 700;
+      background: #d4edda; color: #155724;
+    }
+    .risk-badge[data-risk="watch"] { background: var(--gold-soft); color: #856404; }
+    .risk-badge[data-risk="below"] { background: var(--red-soft); color: #721c24; }
+
+    .metric-cell { text-align: center; }
+    .metric-cell-label { font-size: 10px; color: #999; text-transform: uppercase; font-weight: 600; letter-spacing: .2px; }
+    .metric-cell-value { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
+    /* ── Error banner ── */
+    .error-banner {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 16px; padding: 12px 16px;
+      background: var(--red-soft); border: 1px solid #f5c6cb;
+      border-radius: var(--radius); color: #721c24;
+    }
+    .error-banner p { margin: 0; flex: 1; }
+    .error-banner strong { display: block; margin-bottom: 2px; }
+    .retry-btn {
+      padding: 6px 14px; border: 1px solid #721c24;
+      border-radius: var(--radius); background: transparent;
+      color: #721c24; font-weight: 600; font-size: 13px;
+    }
+    .retry-btn:hover { background: rgba(0,0,0,.05); }
+
+    /* ── Empty state ── */
+    .empty-state {
+      padding: 40px 20px; text-align: center;
+      background: #fff; border: 1px solid #e8e8e8;
+      border-radius: 0 0 4px 4px;
+    }
+    .empty-state h3 { margin: 0 0 6px; font-size: 16px; }
+    .empty-state p { margin: 0 0 14px; color: #888; }
+
+    /* ── Demo tools ── */
+    .demo-tools {
+      margin-top: 24px; border: 1px solid var(--line);
+      border-radius: var(--radius); background: #f8f9fa;
+    }
+    .demo-tools summary {
+      padding: 10px 14px; cursor: pointer;
+      font-weight: 600; font-size: 13px; color: #555;
+    }
+    .demo-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 14px; }
+    .demo-btn {
+      padding: 6px 14px; border: 1px solid #ccc;
+      border-radius: var(--radius); background: #fff;
+      font-size: 13px; font-weight: 500;
+      transition: border-color .12s, background .12s;
+    }
+    .demo-btn:hover { border-color: #999; background: #f0f0f0; }
+    .demo-note { flex-basis: 100%; margin: 4px 0 0; font-size: 12px; color: #999; }
+    .status-line { margin-top: 10px; font-size: 12px; color: #999; min-height: 20px; }
+
+    /* ── Dialog ── */
+    dialog {
+      width: min(100% - 28px, 580px); max-height: min(84vh, 760px);
+      padding: 0; border: none; border-radius: 6px;
+      background: #fff; overflow: hidden;
+      box-shadow: 0 16px 48px rgba(0,0,0,.2);
+    }
+    dialog::backdrop { background: rgba(0,0,0,.4); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+    .dialog-head {
+      display: flex; align-items: start; justify-content: space-between;
+      padding: 18px 20px 14px; background: var(--navy); color: #fff; gap: 14px;
+    }
+    .dialog-head p { margin: 0 0 2px; font-size: 11px; color: rgba(255,255,255,.6); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+    .dialog-head h2 { margin: 0; font-size: 17px; color: #fff; }
+    .dialog-close {
+      padding: 4px 12px; border: 1px solid rgba(255,255,255,.3);
+      border-radius: var(--radius); background: transparent;
+      color: #fff; font-size: 13px; font-weight: 600;
+    }
+    .dialog-close:hover { background: rgba(255,255,255,.1); }
+    .dialog-content { padding: 20px; }
+    .dialog-summary { font-size: 14px; color: #666; margin: 0 0 16px; }
+    .detail-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin-bottom: 20px;
+    }
+    .stat-card {
+      padding: 12px 10px; background: var(--paper);
+      border-radius: var(--radius); border: 1px solid var(--line); text-align: center;
+    }
+    .stat-card-label { font-size: 10px; color: #999; text-transform: uppercase; font-weight: 600; letter-spacing: .2px; }
+    .stat-card-value { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--ink); }
+    .dialog-section-title { font-size: 14px; font-weight: 700; margin: 0 0 8px; }
+    .absence-table { width: 100%; border-collapse: collapse; }
+    .absence-table th {
+      background: #d6eaf8; color: #2c3e50; text-align: left;
+      padding: 8px 12px; font-size: 12px; font-weight: 700;
+    }
+    .absence-table td { padding: 8px 12px; border-bottom: 1px solid #eee; font-size: 13px; }
+    .absence-table tr:nth-child(even) td { background: #f7fbfc; }
+    .absence-table .absent-mark { color: var(--red); font-weight: 700; }
+    .dialog-foot { display: flex; justify-content: end; margin-top: 18px; }
+    .dialog-back-btn {
+      padding: 8px 20px; border: none; border-radius: var(--radius);
+      background: var(--navy); color: #fff; font-weight: 600; font-size: 13px;
+    }
+    .dialog-back-btn:hover { background: var(--navy-dark); }
+
+    .page-footer { border-top: 1px solid var(--line); background: #fff; }
+    .footer-inner { max-width: 1100px; margin: 0 auto; padding: 14px 32px; font-size: 11px; color: #aaa; }
+
+    /* ── Responsive ── */
+    @media (max-width: 800px) {
+      .sidebar { display: none; }
+      .main-content { padding: 20px 16px 40px; }
+      .course-row { grid-template-columns: 1.5fr 1fr .8fr; gap: 8px; padding: 12px; }
+      .course-row .metric-cell:last-child { display: none; }
+    }
+    @media (max-width: 560px) {
+      .topbar { padding: 0 12px; }
+      .topbar-user span { display: none; }
+      .summary-cards { grid-template-columns: 1fr; gap: 10px; }
+      .search-bar { flex-direction: column; align-items: stretch; }
+      .search-input { width: 100%; }
+      .course-row { grid-template-columns: 1fr; gap: 6px; padding: 14px 12px; }
+      .attendance-cell { margin-top: 4px; }
+      .metric-cell { text-align: left; }
+      .detail-stats { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .course-row { animation: fadeIn .25s ease-out both; }
+      .course-row:nth-child(2) { animation-delay: .04s; }
+      .course-row:nth-child(3) { animation-delay: .08s; }
+      .course-row:nth-child(4) { animation-delay: .12s; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    }
+
+    /* D6 visual redesign: calmer, mobile-first dashboard with a clear risk hierarchy. */
+    body { background: var(--paper); }
+    .topbar { height: 68px; padding: 0 max(24px, calc((100vw - 1120px) / 2)); background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); }
+    .topbar-logo { gap: 10px; }
+    .topbar-logo svg { width: 34px; height: 34px; padding: 6px; background: var(--teal-soft); border-radius: 11px; }
+    .topbar-title { color: var(--ink); font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+    .topbar-user { color: var(--muted); font-weight: 650; }
+    .topbar-avatar { background: var(--navy); }
+    .layout { min-height: 0; }
+    .sidebar { display: none; }
+    .main-content { flex: 0 1 1000px; width: min(100% - 48px, 1000px); max-width: none; margin: 0 auto; padding: 42px 0 60px; }
+    .page-title { margin: 0 0 8px; text-align: left; font-size: clamp(30px, 4vw, 42px); font-weight: 800; letter-spacing: -.045em; }
+    .page-title::before { content: "ATTENDANCE DASHBOARD"; display: block; margin-bottom: 10px; color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .13em; }
+    .page-lede { max-width: 600px; margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .semester-row { margin: 0 0 22px; text-align: left; }
+    .semester-select { padding: 9px 34px 9px 15px; border: 1px solid var(--line); border-radius: 11px; background-color: #fff; color: var(--ink); font-size: 12px; box-shadow: 0 3px 10px rgba(26,54,42,.04); }
+    .summary-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 17px; }
+    .summary-card { min-height: 102px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 4px 14px rgba(26,54,42,.035); }
+    .summary-card-label { color: var(--muted); font-size: 10px; letter-spacing: .08em; }
+    .summary-card-value { margin-top: 7px; color: var(--ink) !important; font-size: 27px; }
+    .summary-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .priority-card { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; overflow: hidden; margin: 0 0 34px; padding: 20px 23px; color: #fff; background: linear-gradient(110deg, #174c3b, #28674a); border-radius: 16px; box-shadow: 0 10px 24px rgba(23,76,59,.14); }
+    .priority-card::after { content: ""; position: absolute; right: 100px; top: -85px; width: 210px; height: 210px; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; box-shadow: 0 0 0 22px rgba(255,255,255,.035), 0 0 0 45px rgba(255,255,255,.025); }
+    .priority-copy, .priority-number-wrap { position: relative; z-index: 1; }
+    .priority-label { margin: 0 0 7px; color: #c7e6d1; font-size: 10px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .priority-title { margin: 0; color: #fff; font-size: 17px; letter-spacing: -.02em; }
+    .priority-message { max-width: 650px; margin: 5px 0 0; color: #e1f0e6; font-size: 12px; line-height: 1.5; }
+    .priority-number-wrap { min-width: 105px; padding-left: 20px; border-left: 1px solid rgba(255,255,255,.25); text-align: right; }
+    .priority-number { display: block; font-size: 31px; line-height: 1; font-weight: 850; letter-spacing: -.05em; }
+    .priority-caption { display: block; margin-top: 5px; color: #d6ebdd; font-size: 10px; }
+    .search-bar { align-items: end; margin: 33px 0 14px; }
+    .search-bar h2 { color: var(--ink); font-size: 20px; letter-spacing: -.03em; }
+    .search-bar p { color: var(--muted); font-size: 12px; }
+    .search-label { color: var(--muted); font-size: 10px; letter-spacing: .07em; }
+    .search-input { width: 250px; min-height: 42px; padding: 8px 13px; border-color: var(--line); border-radius: 10px; }
+    .search-input::placeholder { color: #71847a; }
+    .course-table-header { display: none; }
+    .course-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .course-row { position: relative; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(120px, 1fr); gap: 14px 18px; align-items: center; min-height: 190px; padding: 19px; border: 1px solid var(--line); border-top: 3px solid #5a9c72; border-radius: 16px; box-shadow: 0 4px 14px rgba(26,54,42,.035); transition: transform .16s ease, box-shadow .16s ease; }
+    .course-row[data-risk="watch"] { border-top-color: #d59626; }
+    .course-row[data-risk="below"] { border-top-color: #bb5a53; }
+    .course-row:hover, .course-row:nth-child(even):hover { background: #fff; transform: translateY(-2px); box-shadow: 0 10px 28px rgba(26,54,42,.08); }
+    .course-row:nth-child(even) { background: #fff; }
+    .course-name-cell { align-self: start; }
+    .course-code { color: var(--muted); font-size: 10px; letter-spacing: .08em; }
+    .course-name { font-size: 15px; line-height: 1.3; }
+    .last-absent { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+    .attendance-cell { gap: 7px; }
+    .attendance-pct-row { gap: 0; }
+    .attendance-bar { position: relative; height: 9px; overflow: visible; background: #e7eee9; border-radius: 99px; }
+    .attendance-bar::after { content: ""; position: absolute; z-index: 1; top: -3px; left: 80%; height: 15px; border-left: 2px dashed #344d42; }
+    .attendance-fill { min-width: 0; padding: 0; border-radius: 99px; font-size: 0; }
+    .risk-badge { width: fit-content; padding: 5px 9px; border-radius: 99px; background: var(--teal-soft); color: var(--navy); font-size: 10px; }
+    .risk-badge[data-risk="watch"] { border: 1px solid #9a6208; background: var(--gold-soft); color: #754900; }
+    .risk-badge[data-risk="below"] { background: var(--red-soft); color: #7f302c; }
+    .zero-skip-note { color: #754900; font-size: 10px; }
+    .metric-cell { min-height: 58px; padding: 10px 12px; border: 1px solid #e7eee9; border-radius: 11px; background: #f6f9f7; text-align: left; }
+    .metric-cell-label { color: var(--muted); font-size: 9px; letter-spacing: .07em; }
+    .metric-cell-value { color: var(--ink); font-size: 15px; }
+    .course-row .metric-cell:last-child { display: block; align-self: stretch; }
+    .course-row::after { content: "View course history  ›"; position: static; grid-column: 1 / -1; justify-self: end; margin-top: -8px; color: var(--navy); font-size: 10px; font-weight: 800; }
+    .error-banner { padding: 14px 16px; border-radius: 13px; }
+    .retry-btn { min-height: 38px; border-radius: 9px; }
+    .empty-state { padding: 38px 20px; border: 1px dashed #b8cbc0; border-radius: 16px; }
+    .status-line { margin-top: 14px; color: var(--muted); }
+    .demo-tools { margin-top: 28px; border-color: var(--line); }
+    .demo-tools summary { color: var(--muted); }
+    .demo-btn { border-color: var(--line); border-radius: 9px; }
+    dialog { border-radius: 17px; }
+    .dialog-head { padding: 20px 22px; background: var(--navy); }
+    .dialog-content { padding: 20px 22px 22px; }
+    .detail-stats { gap: 9px; }
+    .stat-card { background: #f5f8f6; border-color: var(--line); border-radius: 11px; }
+    .absence-table { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .absence-table th { background: #eaf3ed; color: var(--ink); }
+    .dialog-back-btn { min-height: 42px; border-radius: 9px; background: var(--navy); }
+    @media (max-width: 700px) {
+      .topbar { height: 62px; padding: 0 16px; }
+      .main-content { flex-basis: auto; width: calc(100% - 32px); padding: 30px 0 44px; }
+      .page-lede { font-size: 13px; }
+      .summary-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .summary-card { min-height: 94px; padding: 12px 10px; }
+      .summary-card-label { font-size: 8px; }
+      .summary-card-value { font-size: 22px; }
+      .search-bar { flex-direction: row; align-items: end; gap: 10px; }
+      .search-bar h2 { font-size: 18px; }
+      .search-bar p { max-width: 190px; }
+      .search-input { width: 180px; }
+      .course-list { grid-template-columns: 1fr; gap: 11px; }
+      .course-row { min-height: 170px; padding: 17px; }
+      .course-row::after { margin-top: -6px; }
+      .priority-card { margin-bottom: 28px; padding: 17px; }
+      .priority-number-wrap { min-width: 82px; padding-left: 13px; }
+      .priority-number { font-size: 26px; }
+    }
+    @media (max-width: 430px) {
+      .topbar-user span { display: none; }
+      .priority-card { gap: 10px; }
+      .priority-title { font-size: 14px; }
+      .priority-message { font-size: 10px; }
+      .summary-cards { gap: 6px; }
+      .summary-card { padding: 11px 8px; }
+      .summary-card-label { font-size: 7px; }
+      .summary-card-value { font-size: 20px; }
+      .summary-card:first-child .summary-card-value { color: var(--ink) !important; }
+      .search-bar { align-items: stretch; flex-direction: column; }
+      .search-input { width: 100%; }
+      .course-row { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .course-row::after { position: static; grid-column: 1 / -1; margin-top: -2px; text-align: right; }
+      .course-row .metric-cell { min-height: 55px; }
+      .detail-stats { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to attendance overview</a>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#28a745" opacity=".15"/><path d="M9 16l5 5 9-10" fill="none" stroke="#28a745" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="topbar-title">Attendance</span>
+    </div>
+    <div class="topbar-user">
+      <span>Student view</span>
+      <div class="topbar-avatar" aria-hidden="true">ST</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <nav class="sidebar" aria-label="Main navigation">
+      <button class="sidebar-item" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1z"/></svg>
+        Home
+      </button>
+      <button class="sidebar-item" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18"/></svg>
+        Courses
+      </button>
+      <button class="sidebar-item active" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>
+        Attendance
+      </button>
+      <button class="sidebar-item" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Marks
+      </button>
+      <button class="sidebar-item" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+        Transcript
+      </button>
+    </nav>
+
+    <!-- Main -->
+    <main id="main" class="main-content">
+      <h1 class="page-title">Know where you stand.</h1>
+      <p class="page-lede">A clearer view of your attendance, your remaining margin, and the courses that need attention.</p>
+
+      <div class="semester-row">
+        <select class="semester-select" aria-label="Select semester">
+          <option>Fall 2026</option>
+          <option>Spring 2026</option>
+          <option>Fall 2025</option>
+        </select>
+      </div>
+
+      <div class="error-banner" id="errorBanner" role="alert" hidden>
+        <div>
+          <strong>Couldn't refresh attendance.</strong>
+          <p id="errorDetails">Demo data remains visible. This prototype does not connect to FLEX.</p>
+        </div>
+        <button class="retry-btn" id="retryButton" type="button">Try again</button>
+      </div>
+
+      <div class="summary-cards" id="summary" aria-label="Attendance summary" aria-busy="false">
+        <div class="summary-card"><div class="summary-card-label">On track · 85%+</div><div class="summary-card-value" id="onTrackValue">—</div><small>Courses at 85% or more</small></div>
+        <div class="summary-card"><div class="summary-card-label">Needs attention</div><div class="summary-card-value" id="watchValue">—</div><small>Courses below 85%</small></div>
+        <div class="summary-card"><div class="summary-card-label">Courses tracked</div><div class="summary-card-value" id="courseCountValue">—</div><small>Sample semester records</small></div>
+      </div>
+
+      <section class="priority-card" id="priorityCard" aria-label="Course closest to the attendance limit">
+        <div class="priority-copy">
+          <p class="priority-label">Closest to the attendance limit</p>
+          <h2 class="priority-title" id="priorityTitle">—</h2>
+          <p class="priority-message" id="priorityMessage"></p>
+        </div>
+        <div class="priority-number-wrap"><strong class="priority-number" id="priorityPercent">—</strong><span class="priority-caption">current attendance</span></div>
+      </section>
+
+      <div class="search-bar">
+        <div>
+          <h2>Your courses</h2>
+          <p>Sorted from lowest attendance to highest.</p>
+        </div>
+      </div>
+
+      <div class="course-table-header">
+        <span>Registered Courses</span>
+      </div>
+
+      <ul class="course-list" id="courseList" aria-label="Courses sorted by attendance"></ul>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <h3 id="emptyTitle">No courses to show</h3>
+        <p id="emptyDescription">There are no course records in this view.</p>
+        <button class="demo-btn" id="emptyReset" type="button">Restore sample courses</button>
+      </div>
+
+      <p class="status-line" id="statusLine" role="status" aria-live="polite"></p>
+
+      <details class="demo-tools">
+        <summary>Prototype state controls</summary>
+        <div class="demo-actions">
+          <button class="demo-btn" id="refreshButton" type="button">Refresh data</button>
+          <button class="demo-btn" id="errorButton" type="button">Show error</button>
+          <button class="demo-btn" id="emptyButton" type="button">Show empty</button>
+          <button class="demo-btn" id="resetButton" type="button">Reset</button>
+          <p class="demo-note">These controls demonstrate loading, success, error, and empty states.</p>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <footer class="page-footer"><div class="footer-inner">CS3014 Applied HCI · D6 revised prototype · Sample data only</div></footer>
+
+  <dialog id="courseDialog" aria-labelledby="dialogTitle" aria-describedby="dialogSummary">
+    <div class="dialog-head">
+      <div><p id="dialogCode"></p><h2 id="dialogTitle" tabindex="-1">Course detail</h2></div>
+      <button class="dialog-close" id="closeDialogTop" type="button" aria-label="Close course details">Close</button>
+    </div>
+    <div class="dialog-content">
+      <p class="dialog-summary" id="dialogSummary"></p>
+      <div class="detail-stats" id="detailStats"></div>
+      <h3 class="dialog-section-title">Absent Dates</h3>
+      <table class="absence-table">
+        <thead><tr><th>#</th><th>Date</th><th>Presence</th></tr></thead>
+        <tbody id="absenceList"></tbody>
+      </table>
+      <div class="dialog-foot"><button class="dialog-back-btn" id="closeDialogBottom" type="button">Back to course list</button></div>
+    </div>
+  </dialog>
+
+  <script>
+    const threshold = 0.8;
+    const sampleCourses = [
+      { id: "dsa", code: "CS 301", name: "Data Structures & Algorithms", section: "BCS-7A", attended: 26, held: 32, absences: ["15-Oct-2026", "08-Oct-2026", "28-Sep-2026", "20-Sep-2026", "12-Sep-2026", "03-Sep-2026"] },
+      { id: "hci", code: "CS 3014", name: "Applied Human Computer Interaction", section: "BCS-7A", attended: 32, held: 38, absences: ["10-Oct-2026", "03-Oct-2026", "26-Sep-2026", "19-Sep-2026", "12-Sep-2026", "05-Sep-2026"] },
+      { id: "db", code: "CS 220", name: "Database Systems", section: "BCS-7A", attended: 35, held: 38, absences: ["28-Sep-2026", "14-Sep-2026", "31-Aug-2026"] },
+      { id: "os", code: "CS 230", name: "Operating Systems", section: "BCS-7A", attended: 37, held: 39, absences: ["05-Sep-2026", "22-Aug-2026"] }
+    ];
+
+    const courseList = document.querySelector("#courseList");
+    const emptyState = document.querySelector("#emptyState");
+    const emptyTitle = document.querySelector("#emptyTitle");
+    const emptyDescription = document.querySelector("#emptyDescription");
+    const statusLine = document.querySelector("#statusLine");
+    const errorBanner = document.querySelector("#errorBanner");
+    const refreshButton = document.querySelector("#refreshButton");
+    const summary = document.querySelector("#summary");
+    const courseDialog = document.querySelector("#courseDialog");
+    let emptyDemo = false;
+    let lastDemoRefreshAt = new Date();
+
+    function formatTimestamp(date) {
+      return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+    }
+
+    function percentage(course) {
+      return course.held > 0 ? (course.attended / course.held) * 100 : 0;
+    }
+
+    function safeSkips(course) {
+      return Math.max(0, Math.floor(course.attended / threshold - course.held + 1e-9));
+    }
+
+    function riskFor(course) {
+      const current = percentage(course);
+      if (current < threshold * 100) return { key: "below", label: "Below 80%" };
+      if (current < 85) return { key: "watch", label: "Watch" };
+      return { key: "steady", label: "On track" };
+    }
+
+    function shownCourses() {
+      const records = emptyDemo ? [] : sampleCourses;
+      return records.slice().sort((first, second) => percentage(first) - percentage(second));
+    }
+
+    function renderSummary(courses) {
+      document.querySelector("#onTrackValue").textContent = courses.filter((course) => percentage(course) >= 85).length;
+      document.querySelector("#watchValue").textContent = courses.filter((course) => percentage(course) < 85).length;
+      document.querySelector("#courseCountValue").textContent = courses.length;
+      const priorityCard = document.querySelector("#priorityCard");
+      const priority = courses[0];
+      priorityCard.hidden = !priority;
+      if (priority) {
+        const skips = safeSkips(priority);
+        document.querySelector("#priorityTitle").textContent = `${priority.code} · ${priority.name}`;
+        document.querySelector("#priorityPercent").textContent = `${percentage(priority).toFixed(1)}%`;
+        document.querySelector("#priorityMessage").textContent = percentage(priority) < 80
+          ? "This course is already below the 80% threshold. Check official FLEX records and course policy."
+          : skips === 0
+            ? "You have zero classes left at or above the 80% threshold. One more absence would put this course below 80%."
+            : `${skips} safe ${skips === 1 ? "class" : "classes"} remaining before attendance falls below 80%.`;
+      }
+    }
+
+    function render() {
+      const courses = shownCourses();
+      renderSummary(courses);
+      courseList.replaceChildren();
+
+      if (!courses.length) {
+        emptyTitle.textContent = "No course records";
+        emptyDescription.textContent = "No attendance records are available in this demo view.";
+        document.querySelector("#emptyReset").textContent = "Restore sample courses";
+        emptyState.hidden = false;
+        return;
+      }
+
+      emptyState.hidden = true;
+      for (const course of courses) {
+        const risk = riskFor(course);
+        const pct = percentage(course).toFixed(1);
+        const skips = safeSkips(course);
+        const lastAbsent = course.absences[0] || "No absence date recorded";
+        const row = document.createElement("li");
+        row.className = "course-row";
+        row.dataset.risk = risk.key;
+        row.dataset.courseId = course.id;
+        row.setAttribute("role", "button");
+        row.setAttribute("tabindex", "0");
+        row.setAttribute("aria-label", `${course.code} ${course.name}, ${pct}% attendance, ${risk.label}, ${skips} safe skips remaining, last absent ${lastAbsent}. Open course history.`);
+        row.setAttribute("aria-haspopup", "dialog");
+        row.setAttribute("aria-controls", "courseDialog");
+        row.innerHTML = `
+          <div class="course-name-cell">
+            <p class="course-code">${course.code} (${course.section})</p>
+            <p class="course-name">${course.name}</p>
+            <p class="last-absent">Last absent: ${lastAbsent}</p>
+          </div>
+          <div class="attendance-cell">
+            <div class="attendance-pct-row">
+              <div class="attendance-bar" aria-hidden="true"><div class="attendance-fill" style="width:${pct}%">${pct}%</div></div>
+            </div>
+            <span class="risk-badge" data-risk="${risk.key}">${risk.label}</span>
+            ${skips === 0 && percentage(course) >= threshold * 100 ? '<span class="zero-skip-note">Next absence drops below 80%.</span>' : ''}
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell-label">Safe skips</div>
+            <div class="metric-cell-value">${skips}</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-cell-label">Attended</div>
+            <div class="metric-cell-value">${course.attended}/${course.held}</div>
+          </div>`;
+        courseList.append(row);
+      }
+    }
+
+    function openDetails(courseId, opener) {
+      const course = sampleCourses.find((item) => item.id === courseId);
+      if (!course) return;
+      document.querySelector("#dialogCode").textContent = course.code + " (" + course.section + ")";
+      document.querySelector("#dialogTitle").textContent = course.name;
+      document.querySelector("#dialogSummary").textContent = `${riskFor(course).label}: ${percentage(course).toFixed(1)}% attendance`;
+      document.querySelector("#detailStats").innerHTML = `
+        <div class="stat-card"><div class="stat-card-label">Classes held</div><div class="stat-card-value">${course.held}</div></div>
+        <div class="stat-card"><div class="stat-card-label">Attended</div><div class="stat-card-value">${course.attended}</div></div>
+        <div class="stat-card"><div class="stat-card-label">Safe skips</div><div class="stat-card-value">${safeSkips(course)}</div></div>`;
+      const absenceList = document.querySelector("#absenceList");
+      absenceList.replaceChildren();
+      if (course.absences.length) {
+        course.absences.forEach((date, i) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${i + 1}</td><td>${date}</td><td class="absent-mark">A</td>`;
+          absenceList.append(tr);
+        });
+      } else {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="3" style="text-align:center;color:#999">No absent dates recorded</td>`;
+        absenceList.append(tr);
+      }
+      courseDialog.returnValue = "";
+      courseDialog.dataset.opener = courseId;
+      courseDialog.showModal();
+      document.querySelector("#dialogTitle").focus();
+    }
+
+    async function refreshData(simulateFailure = false) {
+      refreshButton.disabled = true;
+      refreshButton.textContent = "Refreshing…";
+      summary.setAttribute("aria-busy", "true");
+      statusLine.textContent = "Refreshing…";
+      await new Promise((resolve) => window.setTimeout(resolve, 650));
+      summary.setAttribute("aria-busy", "false");
+      refreshButton.disabled = false;
+      refreshButton.textContent = "Refresh data";
+      if (simulateFailure) {
+        const stamp = formatTimestamp(lastDemoRefreshAt);
+        errorBanner.hidden = false;
+        document.querySelector("#errorDetails").textContent = `Demo data remains visible. Last simulated refresh: ${stamp}. No live FLEX data is available in this prototype.`;
+        statusLine.textContent = `Demo refresh failed. Sample data remains visible; last simulated refresh ${stamp}.`;
+      } else {
+        lastDemoRefreshAt = new Date();
+        errorBanner.hidden = true;
+        statusLine.textContent = `Sample refresh complete in demo at ${formatTimestamp(lastDemoRefreshAt)}. This is not live FLEX data.`;
+      }
+    }
+
+    courseList.addEventListener("click", (event) => {
+      const row = event.target.closest(".course-row[data-course-id]");
+      if (row) openDetails(row.dataset.courseId, row);
+    });
+    courseList.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        const row = event.target.closest(".course-row[data-course-id]");
+        if (row) { event.preventDefault(); openDetails(row.dataset.courseId, row); }
+      }
+    });
+    document.querySelector("#closeDialogTop").addEventListener("click", () => courseDialog.close());
+    document.querySelector("#closeDialogBottom").addEventListener("click", () => courseDialog.close());
+    courseDialog.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") { event.preventDefault(); courseDialog.close(); }
+    });
+    courseDialog.addEventListener("close", () => {
+      const opener = courseList.querySelector(`.course-row[data-course-id="${courseDialog.dataset.opener}"]`);
+      if (opener) opener.focus();
+    });
+    refreshButton.addEventListener("click", () => refreshData());
+    document.querySelector("#retryButton").addEventListener("click", () => refreshData());
+    document.querySelector("#errorButton").addEventListener("click", () => refreshData(true));
+    document.querySelector("#emptyButton").addEventListener("click", () => {
+      emptyDemo = true;
+      errorBanner.hidden = true;
+      render();
+      statusLine.textContent = "Empty state shown.";
+    });
+    function resetPrototype() {
+      emptyDemo = false;
+      errorBanner.hidden = true;
+      render();
+      statusLine.textContent = "Sample courses restored.";
+    }
+    document.querySelector("#resetButton").addEventListener("click", resetPrototype);
+    document.querySelector("#emptyReset").addEventListener("click", () => {
+      resetPrototype();
+    });
+
+    render();
+    statusLine.textContent = `Demo only; no FLEX connection. Last simulated refresh: ${formatTimestamp(lastDemoRefreshAt)}.`;
+  </script>
+</body>
+</html>
