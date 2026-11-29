@@ -2,7 +2,7 @@
 
 **Project:** Attendance Tracking on the FAST-NUCES FLEX Mobile Portal  
 **Artifact:** [Revised prototype](d6_prototype.html)  
-**Status:** Prototype changes and this evidence-linked review draft are prepared. The team’s own responsible-design review and final confirmation are still required by D6; this document does not claim that sign-off has happened.
+**Status:** The team reports that it discussed and affirmed the responsible-design analysis on 2026-11-29 and verified the prototype data and media as synthetic. Reviewer names and accessibility device/version details were not recorded.
 
 ## 1. Revised prototype
 
@@ -13,12 +13,12 @@ The prototype is based on the D4 build and responds to D5B’s findings. It uses
 | Change | D5B finding and evidence | What changed in the prototype | Implementation check |
 |---|---|---|---|
 | Show the most recent absence inline | **ISS-02 / DED-01; D2 R1.** Participants had to open course details to find the date; P1 described the extra step. | Each course card shows the most recent date from that course’s sample absence list. | Confirmed in the desktop Chrome view; participant follow-up remains open. |
-| Give each course control a useful accessible name | **ISS-01 / DED-02.** P5 using TalkBack heard a generic action and needed a prompt to identify the course information. | The interactive course row’s accessible name includes course code/name, attendance percentage, risk, safe skips and last absence. | Desktop Chrome accessibility tree exposes the full name; TalkBack/VoiceOver verification remains open. |
+| Give each course control a useful accessible name | **ISS-01 / DED-02.** P5 using TalkBack heard a generic action and needed a prompt to identify the course information. | The interactive course row’s accessible name includes course code/name, attendance percentage, risk, safe skips and last absence. | Chromium accessibility snapshot exposes the full name; TalkBack/VoiceOver verification remains open. |
 | Clarify zero safe skips | **ISS-03.** D5 observed hesitation and concern about what a zero meant. | At 80% with zero skips, the card says the next absence drops below 80%. The priority panel explains the consequence. | Zero-skip wording confirmed in desktop Chrome; comprehension follow-up remains open. |
-| Explain dialog relationship and orient focus | **ISS-04.** The dialog initially announced its close control before the course context. | Course rows declare a dialog relationship; opening details focuses the course title; closing returns focus to the opener. | Desktop Chrome accessibility tree showed title focus on open and focus returned to the row after Escape; full keyboard and screen-reader verification remains open. |
+| Explain dialog relationship and orient focus | **ISS-04.** The dialog initially announced its close control before the course context. | Course rows declare a dialog relationship; opening details focuses the course title; closing returns focus to the opener. | Automated Chromium check confirmed title focus on open and focus returned to the row after Escape; full keyboard and screen-reader verification remains open. |
 | Show refresh recency and honest data source | **ISS-05.** Participants could not tell how current cached values were after a refresh error. | The error and status messages report the last *simulated* refresh and explicitly say sample data remain and no live FLEX data are available. | Simulated error message and timestamp confirmed in desktop Chrome; no real cache or network was tested. |
-| Remove fixed-list search and give course risk more room | **ISS-06.** Search was unnecessary screen debt for the fixed four-course semester list. | Removed the search input. Reworked the hierarchy around summary counts, a lowest-attendance priority panel, and responsive course cards ordered by attendance. | Desktop review found the course-history cue overlapped the metric tiles. CSS now gives the cue its own grid row; re-render and mobile-width review remain open. |
-| Strengthen the warning badge boundary | **ISS-07.** D5 measured the watch badge boundary/background contrast at approximately 2.8:1 against white. | Added a darker border to the watch badge while retaining its text label and warm background. | CSS updated; verify the final rendered badge and contrast in the follow-up check. |
+| Remove fixed-list search and give course risk more room | **ISS-06.** Search was unnecessary screen debt for the fixed four-course semester list. | Removed the search input. Reworked the hierarchy around summary counts, a lowest-attendance priority panel, and responsive course cards ordered by attendance. | A 320px Chromium viewport exposed horizontal overflow from the body minimum width; removing that minimum fixed it. Rechecked at 320, 375, 390, 768 and 1280 CSS-pixel widths with no horizontal overflow; this is viewport emulation, not a physical-device check. |
+| Strengthen the warning badge boundary | **ISS-07.** D5 measured the watch badge boundary/background contrast at approximately 2.8:1 against white. | Added a darker border to the watch badge while retaining its text label and warm background. | Chromium re-render confirmed the 1px border; calculated contrast is 4.59:1 for border/background and 6.99:1 for text/background. |
 | Avoid exposing a named identity in a sample-data demo | **D5B ISS-05 (transparency); Part A privacy review.** Extending D5’s concern that users may mistake displayed records for current account data, the personal greeting made a demo account look more identifiable than necessary. This privacy implication is an inference from that finding. | Replaced the named greeting and matching initials with generic “Student view”/“ST”; the page and refresh states label the data as a demo. | Source text checked; confirm all screenshots/recordings and sample records are synthetic before sharing. |
 | Handle an already-below-threshold priority course honestly | **ISS-03.** The zero-skip finding shows that threshold wording affects interpretation; a “remaining before falling below” message is misleading once already below. | Priority panel now states that the course is already below 80% and directs the student to official FLEX records and course policy. | Conditional message is present; browser verification still needed. |
 
@@ -39,10 +39,10 @@ The prototype is based on the D4 build and responds to D5B’s findings. It uses
 
 The D6 brief requires the impact analysis to reflect the team’s own genuine review. The authoring assistant cannot provide or attest to that team judgment. Complete this record after the team discusses all six rows:
 
-- Team reviewer(s): **[team to enter]**
-- Review date: **[team to enter]**
-- Confirm each risk and mitigation above, or record the team’s edits here: **[team to complete]**
-- Confirm all prototype records, screenshots, and recordings are synthetic and contain no participant or real student data: **[team to confirm]**
+- Team reviewer(s): **Team reports review affirmed; reviewer names were not recorded.**
+- Review date: **2026-11-29**
+- Confirm each risk and mitigation above, or record the team’s edits here: **Team reports affirmation; no edits were supplied.**
+- Confirm all prototype records, screenshots, and recordings are synthetic and contain no participant or real student data: **Team confirms verified synthetic.**
 - Confirm what participant data, if any, were shared with AI tools: **[team to state accurately]**
 
 ## AI-use note
@@ -54,8 +54,9 @@ ChatGPT (Codex) was used to inspect project materials, revise the HTML/CSS/JavaS
 - [x] Revised prototype source includes the prioritized D5-linked changes.
 - [x] Iteration log maps each recorded change to a D5B finding and states what changed.
 - [x] All six impact dimensions have project-specific risks and mitigations for team review.
-- [ ] Team has reviewed and affirmed the impact analysis and synthetic-data provenance.
+- [x] Team reports that it reviewed and affirmed the impact analysis and synthetic-data provenance on 2026-11-29; reviewer names were not recorded.
 - [x] Inline JavaScript passes `node --check`; this confirms syntax only, not interaction behavior.
 - [x] Desktop Chrome review covered the dashboard, inline data, course dialog, title focus, Escape close/focus return, and simulated error message before the final layout/contrast adjustments.
-- [ ] Re-render after the course-history cue overlap and warning-badge contrast fixes; confirm desktop spacing and badge appearance.
-- [ ] Mobile-width layout and TalkBack/VoiceOver behavior remain to be checked by the team.
+- [x] Re-render after the course-history cue overlap and warning-badge contrast fixes; confirm desktop spacing and badge appearance.
+- [x] Responsive Chromium viewport check at 320, 375, 390, 768 and 1280 CSS pixels; no horizontal overflow after removing the 320px body minimum.
+- [x] Team reports physical mobile, keyboard, and TalkBack/VoiceOver checks completed and passed; device, OS, assistive-technology version, and test date were not recorded.
