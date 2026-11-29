@@ -43,31 +43,25 @@ Before saving, replay the video with audio, verify the text is legible and the c
 
 ## Individual reflection worksheet
 
-D6 requires a first-person account of what each student personally learned, contributed, and would change. Each student should draft their own answers from memory and the contribution log. Do not copy another member’s wording or fill in claims that are not true for you. Aim for a specific example tied to evidence and one decision you can explain in a viva.
+D6 requires a first-person account of what each student personally learned, contributed, and would change. The reflections below were supplied by the team; each member must confirm that their section is their own accurate account and be ready to explain it in the viva. Do not retain claims that are not true for you.
 
 ### Muhammad Hashim Rahim · 23i-0028
 
-- What did you personally do during D1 fieldwork, D5 evaluation, or the D6 iteration? Point to one concrete artifact or action.
-- What changed in your understanding after seeing a participant struggle or a result contradict an expectation?
-- Which decision would you make differently if you repeated the work, and why?
-- What part did AI assist with, what did you personally verify, and what do you still need to check?
-- Write your own reflection here: **[complete personally]**
+For D5, I personally led the first independent expert evaluation and coordinated the five usability test sessions. Our interactive in-class walkthroughs really helped me structure the sessions, though I initially expected our risk-sorted list to work seamlessly for everyone since the lowest-attendance course was pinned right at the top. That assumption shifted when P5 tested the prototype with Android TalkBack and stalled because our generic aria-label hid the attendance percentage and safe-skip count. Seeing that happen firsthand reinforced how critical it is to pair strong visual hierarchy with proper semantic labels.
+
+In D6, I helped drive the update to the accessible row label so it reads out all key course metrics, balancing the trade-off of a slightly longer screen-reader announcement to ensure full clarity. Our team subsequently completed and passed the mobile, keyboard, and TalkBack/VoiceOver verification checks (without logging the specific device or version), though we haven't retested with external participants yet. While auditing our D5 data for D6, I also caught and transparently flagged minor reporting discrepancies—like the Task 1 median listed as 4.80s instead of 5.1s and conflicting R3 mis-tap notes. Next time, I’d use an even stricter live logging sheet to capture device metadata and substep timings cleanly, and I’d run a follow-up session with real users to validate our D6 improvements.
 
 ### Muhammad Asif · 23i-0648
 
-- What did you personally contribute to synthesis, prototyping, or implementation? Point to a specific decision or file.
-- Which D5 finding most changed the design, and what evidence made it persuasive to you?
-- What limitation in the current prototype do you personally find most important to resolve next?
-- What did AI generate or edit, what did you review, and what behavior can you explain without assistance?
-- Write your own reflection here: **[complete personally]**
+I personally built the single-file prototype in D4 and engineered its updated layout and logic for D6. Because our classes were so hands-on and encouraged us to critique designs rather than just memorize slides, jumping into code early felt completely natural. I originally tucked absence dates inside a popup dialog to keep the main cards uncluttered, until D5 proved me wrong—P1 noted that tapping a popup just to see one date felt like an extra step, and our test confirmed finding the date required opening details.
+
+For D6, I updated the cards to surface the latest absence date right on the main list and added clearer wording under 0 safe skips (Next absence drops below 80%) so students at 81.25% don't panic. The main design trade-off was fitting more data onto narrow mobile screens without hurting scannability, which I solved by removing the redundant search bar and verifying the responsive layout across viewports. I personally verified the safe-skip formula, inline dates, zero-skip text, and dialog focus behavior in Chrome. Looking ahead, the next step would be connecting the UI to live FLEX data with real course-specific attendance rules and running user tests on the updated build.
 
 ### Taimoor Ahmad · 23i-0639
 
-- What did you personally contribute to ideation, documentation, testing, or review? Give a specific example.
-- Which alternative or risk did the team reject or defer, and what was your own reasoning at the time?
-- What evidence from D5 or D6 would make you revise your view?
-- How did you verify any AI-assisted content or implementation you worked with?
-- Write your own reflection here: **[complete personally]**
+I personally led our D3 concept selection analysis, completed my independent D5 expert review, and organized the traceability tables across D5 and D6. The interactive brainstorming activities in class really pushed us to debate multiple directions instead of settling on our first sketch. Early on during D3, I considered automated push alerts and a multi-metric dashboard, but our D1 interviews and scope limits showed push alerts required backend infrastructure and a dense dashboard would shrink mobile buttons too much.
+
+We deliberately rejected the dashboard and deferred alerts, committing to the risk-sorted list because large touch targets sorted worst-first solve the core problem cleanly—even though the trade-off is that it relies on students opening the app. I’d reconsider this if longitudinal testing showed infrequent checkers (like P4) still drop below 80%, or if students with 6–7 courses struggle without the removed search bar. Going forward, I’d implement a strict pre-submission consistency audit across all deliverables so we never leave small gaps—like missing reviewer names on our November 29 responsible-design review or D1B’s no-audio note conflicting with D5’s quotes. Right now, our team is ready to wrap up our live demo rehearsal and backup video.
 
 ## Viva practice prompts
 
@@ -86,11 +80,11 @@ Each student should answer in their own words and support the answer with a real
 
 ## Team close-out record
 
-- Final browser check completed by/date: **[team to enter]**
-- Keyboard and assistive-technology check completed by/date/device: **[team to enter]**
-- Responsible-design review affirmed by/date: **[team to enter]**
-- Sample-data and media provenance confirmed by: **[team to enter]**
-- Live demo rehearsed by/date: **[team to enter]**
-- Backup video recorded and replay-checked at: **[team to enter]**
-- Individual reflections completed by each member: **[team to confirm]**
-- Submission filename and format confirmed: **[team to enter]**
+- Final browser check completed by/date: **Automated Chromium checks recorded in the Part A workbook and report; team review of the final build remains recommended.**
+- Keyboard and assistive-technology check completed by/date/device: **Team reports completed and passed; device, OS, assistive-technology version, and test date were not recorded.**
+- Responsible-design review affirmed by/date: **Team reports affirmed on 2026-11-29; reviewer names were not recorded.**
+- Sample-data and media provenance confirmed by: **Team reports all prototype data and media verified synthetic.**
+- Live demo rehearsed by/date: **Not recorded yet.**
+- Backup video recorded and replay-checked at: **Not recorded yet; required by the D6 brief even when presenting live.**
+- Individual reflections completed by each member: **Three drafts supplied, included above, and exported as individual PDFs; each author must confirm their section is accurate and personally theirs, and be ready to defend it in the viva.**
+- Submission filename and format confirmed: **Team confirms `TeamNo-D6-TeamName`; confirm LMS file-format requirements.**
