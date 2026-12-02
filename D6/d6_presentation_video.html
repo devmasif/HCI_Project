@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>G06-HAT · D6 Final Presentation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#2C3E6B;--teal:#3A8D8C;--green:#28A745;
+  --gold:#D4A017;--red:#DC3545;--paper:#F0F2F5;
+  --ink:#222222;--muted:#4E5B58;
+}
+html,body{width:100%;height:100%;background:#111;font-family:'Segoe UI',system-ui,sans-serif;overflow:hidden}
+#stage{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:min(100vw,calc(100vh * 16/9));
+  height:min(100vh,calc(100vw * 9/16));
+  background:var(--paper);overflow:hidden;
+}
+#progress{position:absolute;bottom:0;left:0;height:5px;background:var(--teal);z-index:100;transition:width 0.4s linear}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 0.5s ease}
+.slide.active{opacity:1;pointer-events:auto}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideR{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.82)}to{opacity:1;transform:scale(1)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.a1{animation:fadeUp .55s ease both;animation-delay:.3s}
+.a2{animation:fadeUp .55s ease both;animation-delay:.85s}
+.a3{animation:fadeUp .55s ease both;animation-delay:1.4s}
+.a4{animation:fadeUp .55s ease both;animation-delay:1.95s}
+.a5{animation:fadeUp .55s ease both;animation-delay:2.5s}
+.a6{animation:fadeUp .55s ease both;animation-delay:3.0s}
+.a7{animation:fadeUp .55s ease both;animation-delay:3.5s}
+.a8{animation:fadeUp .55s ease both;animation-delay:4.0s}
+.a9{animation:fadeUp .55s ease both;animation-delay:4.5s}
+.ar1{animation:slideR .55s ease both;animation-delay:.3s}
+.ar2{animation:slideR .55s ease both;animation-delay:.9s}
+.ar3{animation:slideR .55s ease both;animation-delay:1.5s}
+.ar4{animation:slideR .55s ease both;animation-delay:2.1s}
+.ar5{animation:slideR .55s ease both;animation-delay:2.7s}
+.ar6{animation:slideR .55s ease both;animation-delay:3.3s}
+.ar7{animation:slideR .55s ease both;animation-delay:3.9s}
+.ar8{animation:slideR .55s ease both;animation-delay:4.5s}
+.ar9{animation:slideR .55s ease both;animation-delay:5.1s}
+.as1{animation:scaleIn .5s ease both;animation-delay:.4s}
+.as2{animation:scaleIn .5s ease both;animation-delay:.95s}
+.as3{animation:scaleIn .5s ease both;animation-delay:1.5s}
+.as4{animation:scaleIn .5s ease both;animation-delay:2.05s}
+.af1{animation:fadeIn .6s ease both;animation-delay:.3s}
+.af2{animation:fadeIn .6s ease both;animation-delay:1.0s}
+.af3{animation:fadeIn .6s ease both;animation-delay:1.7s}
+
+/* Layout */
+.nb{background:var(--navy);color:#fff;padding:1.8% 4%;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ct{flex:1;padding:2.5% 4%;display:flex;flex-direction:column;gap:1.8%;overflow:hidden}
+.row{display:flex;gap:2.5%}
+.col{flex:1;display:flex;flex-direction:column;gap:1.8%}
+
+/* Typography */
+.t-giant{font-size:4.2vw;font-weight:800;line-height:1.1}
+.t-h{font-size:2.8vw;font-weight:700}
+.t-sh{font-size:2vw;font-weight:700}
+.t-sm-h{font-size:1.6vw;font-weight:600}
+.t-b{font-size:1.4vw;line-height:1.5}
+.t-s{font-size:1.15vw;line-height:1.45}
+.t-xs{font-size:.95vw;line-height:1.4}
+.lbl{font-size:.9vw;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+
+/* Cards */
+.card{background:#fff;border-radius:6px;padding:2.2% 2.8%;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.card-dark{background:var(--navy);color:#fff;border-radius:6px;padding:2.2% 2.8%}
+
+/* Badges */
+.b{display:inline-block;padding:.25em .7em;border-radius:999px;font-weight:700}
+.b-r{background:#fdeaea;color:var(--red);border:2px solid var(--red);font-size:.85vw}
+.b-g{background:#e8f5ed;color:#155724;border:2px solid var(--green);font-size:.85vw}
+.b-y{background:#fdf5e0;color:#7a5700;border:2px solid var(--gold);font-size:.85vw}
+.b-n{background:#e8ecf5;color:var(--navy);border:2px solid var(--navy);font-size:.85vw}
+
+/* Issue row */
+.iss{display:flex;align-items:flex-start;gap:1.5%;background:#fff;border-radius:6px;padding:1.4% 2%;border-left:.45vw solid}
+.iss-c{border-color:var(--red)}
+.iss-m{border-color:var(--gold)}
+.iss-n{border-color:#ccc}
+.iss-num{font-size:1.2vw;font-weight:800;color:var(--navy);min-width:2.4vw;flex-shrink:0}
+
+/* Quote */
+.qt{background:#fff;border-left:.45vw solid var(--teal);padding:1.8% 2.5%;border-radius:0 6px 6px 0;font-style:italic}
+
+/* Stat */
+.stat{background:#fff;border-radius:6px;padding:2.5% 2%;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%}
+.stat-n{font-size:3.8vw;font-weight:900;color:var(--teal);line-height:1}
+.stat-l{font-size:1vw;color:var(--muted);text-align:center}
+
+/* Mockup */
+.mk{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 3px 18px rgba(0,0,0,.13)}
+.mk-bar{background:var(--navy);color:#fff;padding:1.4% 2.5%;font-size:1.1vw;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.mk-body{padding:1.2% 1.8%;display:flex;flex-direction:column;gap:.8%}
+.cr{display:flex;align-items:center;gap:1.8%;padding:1.2% 1.8%;border-radius:4px;background:var(--paper);border-left:.45vw solid;cursor:pointer;transition:background .2s}
+.cr:hover{background:#e8ecf5}
+.cr-name{font-size:1.05vw;font-weight:600;color:var(--ink)}
+.cr-meta{font-size:.88vw;color:var(--muted)}
+.cr-date{font-size:.88vw;font-weight:600}
+
+/* Check item */
+.ci{display:flex;align-items:flex-start;gap:1.4%;padding:1.1% 0;border-bottom:1px solid rgba(0,0,0,.055)}
+.ci-icon{font-size:1.3vw;flex-shrink:0}
+
+/* Controls */
+#ctrl{position:fixed;bottom:16px;right:16px;display:flex;gap:7px;z-index:1000;opacity:.45;transition:opacity .2s}
+#ctrl:hover{opacity:1}
+#ctrl button{background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:5px;padding:5px 13px;cursor:pointer;font-size:13px}
+#ctr{position:fixed;bottom:16px;left:16px;color:rgba(255,255,255,.45);font-size:12px;font-family:monospace;z-index:1000}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="progress"></div>
+
+<!-- ═══ SLIDE 1: TITLE ═══ -->
+<div class="slide" id="s1">
+  <div style="height:100%;background:linear-gradient(135deg,var(--navy) 55%,var(--teal));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:2.5%;padding:6%;text-align:center">
+    <div class="lbl a1" style="color:rgba(255,255,255,.55);letter-spacing:.15em">CS3014 · Applied HCI · FAST-NUCES · Team G06-hat</div>
+    <div class="t-giant a2" style="color:#fff">Attendance Tracking<br>on FLEX</div>
+    <div class="t-b a3" style="color:rgba(255,255,255,.72)">D6 Final Report &nbsp;·&nbsp; Revised Prototype &nbsp;·&nbsp; Evidence-Based Iteration</div>
+    <div class="a4" style="display:flex;gap:5%;margin-top:1.5%">
+      <div><div style="font-size:1.9vw;font-weight:700">Hashim</div><div style="font-size:.95vw;opacity:.6">23i-0028</div></div>
+      <div style="color:rgba(255,255,255,.25);font-size:2vw">·</div>
+      <div><div style="font-size:1.9vw;font-weight:700">Asif</div><div style="font-size:.95vw;opacity:.6">23i-0648</div></div>
+      <div style="color:rgba(255,255,255,.25);font-size:2vw">·</div>
+      <div><div style="font-size:1.9vw;font-weight:700">Taimoor</div><div style="font-size:.95vw;opacity:.6">23i-0639</div></div>
+    </div>
+    <div class="a5" style="display:flex;gap:6%;margin-top:2%;padding:1.5% 4%;background:rgba(255,255,255,.1);border-radius:8px;border:1px solid rgba(255,255,255,.18)">
+      <div style="text-align:center"><div style="font-size:2.8vw;font-weight:900">5</div><div style="font-size:.95vw;opacity:.65">Interviews</div></div>
+      <div style="text-align:center"><div style="font-size:2.8vw;font-weight:900">5</div><div style="font-size:.95vw;opacity:.65">Test participants</div></div>
+      <div style="text-align:center"><div style="font-size:2.8vw;font-weight:900">7</div><div style="font-size:.95vw;opacity:.65">Issues found</div></div>
+      <div style="text-align:center"><div style="font-size:2.8vw;font-weight:900">9</div><div style="font-size:.95vw;opacity:.65">D6 changes</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 2: PROBLEM ═══ -->
+<div class="slide" id="s2">
+  <div class="nb"><div class="t-sm-h">The Problem</div><div class="lbl" style="opacity:.6">D0 → D1B · 5 Interviews</div></div>
+  <div class="ct">
+    <div class="t-h a1" style="color:var(--navy)">FLEX gives students no at-a-glance attendance risk view</div>
+    <div class="row a2" style="flex:0 0 auto">
+      <div class="card" style="flex:1;border-top:4px solid var(--red)">
+        <div class="lbl" style="color:var(--red);margin-bottom:3%">Navigation Friction</div>
+        <div class="t-s">Students check each course tab individually, expanding each one to find absence dates buried inside</div>
+      </div>
+      <div class="card" style="flex:1;border-top:4px solid var(--gold)">
+        <div class="lbl" style="color:#7a5700;margin-bottom:3%">Cognitive Load</div>
+        <div class="t-s">No automatic calculation — students manually divide attended ÷ held and compare against 80%</div>
+      </div>
+      <div class="card" style="flex:1;border-top:4px solid var(--navy)">
+        <div class="lbl" style="color:var(--navy);margin-bottom:3%">No Proactive Alerts</div>
+        <div class="t-s">P5 checked FLEX <strong>50 times a week</strong> because there is no warning before crossing the threshold</div>
+      </div>
+    </div>
+    <div class="qt a3">
+      <div class="t-b">"I noticed my attendance dropped to 77% after a delayed upload — I had no idea until I manually checked."</div>
+      <div class="t-xs" style="margin-top:1%;color:var(--muted)">— P1, 7th semester CS · D1B interview, Oct 1 2026</div>
+    </div>
+    <div class="row a4" style="gap:2%">
+      <div class="card" style="flex:1;background:var(--paper);display:flex;align-items:center;gap:2%">
+        <div style="font-size:2.2vw">📱</div>
+        <div class="t-s"><strong>5 semi-structured interviews</strong> · Oct 1 & 3, 2026 · 3rd, 5th, 7th semester CS/DS students · 3 in-person, 2 Google Meet</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 3: REQUIREMENTS ═══ -->
+<div class="slide" id="s3">
+  <div class="nb"><div class="t-sm-h">D2: Four Measurable Requirements</div><div class="lbl" style="opacity:.6">What success looks like</div></div>
+  <div class="ct">
+    <div class="row" style="flex:1;gap:2%">
+      <div class="card as1" style="flex:1;border-top:5px solid var(--teal)">
+        <div class="lbl" style="color:var(--teal)">R1 · Navigation</div>
+        <div class="t-sh" style="color:var(--navy);margin:3% 0">Find recent absence</div>
+        <div class="t-s" style="color:var(--muted)">≥ 90% of users locate their most recent absent date in <strong>under 5 seconds</strong> without expanding a menu</div>
+        <div class="t-xs" style="margin-top:5%;color:var(--muted);font-style:italic">P2: "Expands individual details to view absent dates one by one"</div>
+      </div>
+      <div class="card as2" style="flex:1;border-top:5px solid var(--green)">
+        <div class="lbl" style="color:var(--green)">R2 · Cognitive Load</div>
+        <div class="t-sh" style="color:var(--navy);margin:3% 0">No mental arithmetic</div>
+        <div class="t-s" style="color:var(--muted)"><strong>100%</strong> of users can state their safe absence count without calculating it themselves</div>
+        <div class="t-xs" style="margin-top:5%;color:var(--muted);font-style:italic">P5: "Computes exact 20% margin manually based on total classes held"</div>
+      </div>
+      <div class="card as3" style="flex:1;border-top:5px solid var(--gold)">
+        <div class="lbl" style="color:#7a5700">R3 · Touch Targets</div>
+        <div class="t-sh" style="color:var(--navy);margin:3% 0">Mobile-friendly taps</div>
+        <div class="t-s" style="color:var(--muted)">≥ 95% complete course switching <strong>without a mis-tap</strong> on first attempt</div>
+        <div class="t-xs" style="margin-top:5%;color:var(--muted);font-style:italic">P3: "Buttons too small, requiring multiple taps"</div>
+      </div>
+      <div class="card as4" style="flex:1;border-top:5px solid var(--red)">
+        <div class="lbl" style="color:var(--red)">R4 · Visual Hierarchy</div>
+        <div class="t-sh" style="color:var(--navy);margin:3% 0">Spot risk instantly</div>
+        <div class="t-s" style="color:var(--muted)">Users identify their lowest-attendance course in <strong>under 3 seconds</strong></div>
+        <div class="t-xs" style="margin-top:5%;color:var(--muted);font-style:italic">P1: "Checked every course tab-by-tab to find the worst one"</div>
+      </div>
+    </div>
+    <div class="a5" style="text-align:center">
+      <div class="t-s" style="color:var(--muted)">Selected concept: <strong style="color:var(--navy)">T-1 Risk-Sorted List</strong> — the only alternative covering all four requirements simultaneously (chosen from 15 individually generated concepts)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 4: D5A EXPERT INSPECTION ═══ -->
+<div class="slide" id="s4">
+  <div class="nb"><div class="t-sm-h">D5A: Expert Inspection · 7 Issues Found</div><div class="lbl" style="opacity:.6">Nielsen's Heuristics · Cognitive Walkthrough · Accessibility Review</div></div>
+  <div class="ct" style="gap:1.4%">
+    <div class="iss iss-c ar1">
+      <div class="iss-num">ISS-01</div>
+      <div style="flex:1"><div class="t-s"><strong>Critical — Screen-reader information barrier</strong></div><div class="t-xs" style="color:var(--muted)">Generic row label hid course name, percentage, and safe-skip count — TalkBack/VoiceOver users heard only "View details button"</div></div>
+      <span class="b b-r" style="margin-left:auto;white-space:nowrap">Accessibility</span>
+    </div>
+    <div class="iss iss-c ar2">
+      <div class="iss-num">ISS-02</div>
+      <div style="flex:1"><div class="t-s"><strong>Critical — Absence date buried in dialog</strong></div><div class="t-xs" style="color:var(--muted)">Inline card omitted the latest absence date, requiring a tap to open details — directly failed R1</div></div>
+      <span class="b b-r" style="margin-left:auto;white-space:nowrap">R1 Miss</span>
+    </div>
+    <div class="iss iss-m ar3">
+      <div class="iss-num">ISS-03</div>
+      <div style="flex:1"><div class="t-s"><strong>Major — "0 safe skips" misread as already failed</strong></div><div class="t-xs" style="color:var(--muted)">Participants hesitated, thinking zero meant they had already crossed the 80% threshold</div></div>
+      <span class="b b-y" style="margin-left:auto;white-space:nowrap">Comprehension</span>
+    </div>
+    <div class="iss iss-m ar4">
+      <div class="iss-num">ISS-04</div>
+      <div style="flex:1"><div class="t-s"><strong>Major — Dialog focused close button before course context</strong></div><div class="t-xs" style="color:var(--muted)">Screen-reader users heard the close control first, without orientation to which course was open</div></div>
+      <span class="b b-y" style="margin-left:auto;white-space:nowrap">Dialog Focus</span>
+    </div>
+    <div class="row ar5" style="gap:1.5%">
+      <div class="iss iss-n" style="flex:1">
+        <div class="iss-num">ISS-05</div>
+        <div class="t-xs"><strong>Stale data recency unclear after refresh failure</strong></div>
+      </div>
+      <div class="iss iss-n" style="flex:1">
+        <div class="iss-num">ISS-06</div>
+        <div class="t-xs"><strong>Search bar = unnecessary screen debt for 4 fixed courses</strong></div>
+      </div>
+      <div class="iss iss-n" style="flex:1">
+        <div class="iss-num">ISS-07</div>
+        <div class="t-xs"><strong>Watch badge contrast ~2.8:1 — below WCAG AA (4.5:1)</strong></div>
+      </div>
+    </div>
+    <div class="card ar6" style="background:var(--paper);border:1.5px solid var(--teal)">
+      <div class="t-s" style="color:var(--navy)">Three independent team inspections &nbsp;·&nbsp; Reconciled into one register &nbsp;·&nbsp; ISS-01 and ISS-02 flagged as highest severity → drove the D6 revision</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 5: D5B USABILITY TEST ═══ -->
+<div class="slide" id="s5">
+  <div class="nb"><div class="t-sm-h">D5B: Usability Test · 5 Participants · 4 Tasks</div><div class="lbl" style="opacity:.6">SUS 83.5 &nbsp;·&nbsp; SEQ 6.5 / 7</div></div>
+  <div class="ct">
+    <div class="row" style="flex:1;gap:2.5%">
+      <div class="col" style="flex:2.5">
+        <div class="card a1" style="padding:0;overflow:hidden">
+          <div style="background:var(--navy);color:#fff;padding:1.4% 2.5%;display:grid;grid-template-columns:2.2fr 1fr 1fr 1.2fr;gap:1%;font-size:1.05vw;font-weight:600">
+            <div>Task</div><div>Mean</div><div>Median</div><div>Completion</div>
+          </div>
+          <div style="display:grid;grid-template-columns:2.2fr 1fr 1fr 1.2fr;gap:1%;padding:1.3% 2.5%;border-bottom:1px solid #eee;align-items:center">
+            <div class="t-xs"><strong>T1</strong> · Identify lowest course + recent absence</div>
+            <div class="t-xs">5.28 s</div><div class="t-xs">4.80 s</div>
+            <div><span class="b b-y">4/5 (80%)</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:2.2fr 1fr 1fr 1.2fr;gap:1%;padding:1.3% 2.5%;border-bottom:1px solid #eee;align-items:center;background:var(--paper)">
+            <div class="t-xs"><strong>T2</strong> · State safe-absence margin</div>
+            <div class="t-xs">3.78 s</div><div class="t-xs">3.40 s</div>
+            <div><span class="b b-g">5/5 (100%)</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:2.2fr 1fr 1fr 1.2fr;gap:1%;padding:1.3% 2.5%;border-bottom:1px solid #eee;align-items:center">
+            <div class="t-xs"><strong>T3</strong> · Inspect full course record</div>
+            <div class="t-xs">7.58 s</div><div class="t-xs">7.10 s</div>
+            <div><span class="b b-g">5/5 (100%)</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:2.2fr 1fr 1fr 1.2fr;gap:1%;padding:1.3% 2.5%;align-items:center;background:var(--paper)">
+            <div class="t-xs"><strong>T4</strong> · Understand + recover from refresh error</div>
+            <div class="t-xs">5.48 s</div><div class="t-xs">5.40 s</div>
+            <div><span class="b b-g">5/5 (100%)</span></div>
+          </div>
+        </div>
+        <div class="row a2" style="gap:1.8%">
+          <div class="card" style="flex:1;border-left:3.5px solid var(--green)">
+            <div class="lbl" style="color:var(--green)">R2 ✓ Met</div>
+            <div class="t-xs" style="margin-top:2%">100% completed T2 without arithmetic</div>
+          </div>
+          <div class="card" style="flex:1;border-left:3.5px solid var(--green)">
+            <div class="lbl" style="color:var(--green)">R4 ✓ Met</div>
+            <div class="t-xs" style="margin-top:2%">Lowest course identified in &lt; 3s</div>
+          </div>
+          <div class="card" style="flex:1;border-left:3.5px solid var(--gold)">
+            <div class="lbl" style="color:#7a5700">R1 Partial</div>
+            <div class="t-xs" style="margin-top:2%">P5 (TalkBack) needed a prompt; date required opening details</div>
+          </div>
+        </div>
+      </div>
+      <div class="col" style="flex:1">
+        <div class="stat as1" style="flex:1"><div class="stat-n">83.5</div><div class="stat-l">System Usability Scale<br>(out of 100)</div></div>
+        <div class="stat as2" style="flex:1"><div class="stat-n">6.5</div><div class="stat-l">Single Ease Question<br>(out of 7)</div></div>
+        <div class="qt a3" style="font-size:1vw">"Tapping a popup just to see one date feels like an extra step." <span style="color:var(--muted);font-style:normal">— P1</span></div>
+        <div class="qt a4" style="font-size:1vw">"It said 'View details' — I couldn't tell which course or what the percentage was." <span style="color:var(--muted);font-style:normal">— P5, TalkBack</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 6: D6 CHANGES ═══ -->
+<div class="slide" id="s6">
+  <div class="nb"><div class="t-sm-h">D6 Iteration · 9 Changes, Every One Traced to D5</div><div class="lbl" style="opacity:.6">Part A Iteration Log</div></div>
+  <div class="ct" style="gap:1.2%">
+    <div class="ci ar1"><div class="ci-icon">✅</div><div class="t-s"><strong>ISS-02 → Inline absence date</strong> — latest absence now visible on each course card, no tap needed (R1)</div></div>
+    <div class="ci ar2"><div class="ci-icon">✅</div><div class="t-s"><strong>ISS-01 → Full accessible name</strong> — row announces: course name, %, risk, absences used/remaining, last absence date</div></div>
+    <div class="ci ar3"><div class="ci-icon">✅</div><div class="t-s"><strong>ISS-03 → Clarify zero absences remaining</strong> — shows absences used out of 6-absence semester limit; explains next absence drops below 80%</div></div>
+    <div class="ci ar4"><div class="ci-icon">✅</div><div class="t-s"><strong>ISS-04 → Dialog focus & relationship</strong> — opening details focuses course title; Escape closes and returns focus to the row</div></div>
+    <div class="ci ar5"><div class="ci-icon">✅</div><div class="t-s"><strong>ISS-05 → Honest data-source labeling</strong> — timestamp marked as simulated; "No live FLEX connection" clearly stated</div></div>
+    <div class="ci ar6"><div class="ci-icon">✅</div><div class="t-s"><strong>ISS-06 → Remove search, rework hierarchy</strong> — priority panel, risk-ordered cards, inline metrics; redundant search bar gone</div></div>
+    <div class="ci ar7"><div class="ci-icon">✅</div><div class="t-s"><strong>ISS-07 → Warning badge contrast fixed</strong> — border added; now 4.59:1 border/bg · 6.99:1 text/bg — passes WCAG AA</div></div>
+    <div class="row" style="gap:1.5%">
+      <div class="ci ar8" style="flex:1;border-bottom:none"><div class="ci-icon">✅</div><div class="t-s"><strong>Privacy</strong> — named greeting → generic "Student view / ST"</div></div>
+      <div class="ci ar9" style="flex:1;border-bottom:none"><div class="ci-icon">✅</div><div class="t-s"><strong>Policy</strong> — sample records corrected: 32 meetings, max 6 absences per 3-credit course</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 7: BEFORE / AFTER ═══ -->
+<div class="slide" id="s7">
+  <div class="nb"><div class="t-sm-h">Before → After: The Two Critical Fixes</div><div class="lbl" style="opacity:.6">ISS-01 & ISS-02 addressed</div></div>
+  <div class="ct">
+    <div class="row" style="flex:1;gap:3%">
+      <div class="col a1">
+        <div class="t-sm-h" style="color:var(--red);text-align:center">D4 Prototype — What Failed</div>
+        <div class="mk" style="flex:1">
+          <div class="mk-bar">Attendance — FLEX Portal</div>
+          <div class="mk-body">
+            <div style="background:#fdeaea;padding:1.1% 2%;border-radius:4px;font-size:.9vw;color:var(--red)">⚠️ P5 heard: <em>"View details button"</em> — no course name, no percentage</div>
+            <div class="cr" style="border-color:var(--red)">
+              <div style="flex:1"><div class="cr-name">Data Structures</div><div class="cr-meta">81% · 0 safe skips</div><div class="cr-date" style="color:var(--red);font-size:.8vw">❌ Absence date not shown</div></div>
+              <div class="t-xs" style="color:var(--muted)">View details →</div>
+            </div>
+            <div class="cr" style="border-color:var(--red)">
+              <div style="flex:1"><div class="cr-name">HCI</div><div class="cr-meta">81% · 0 safe skips</div><div class="cr-date" style="color:var(--red);font-size:.8vw">❌ Absence date not shown</div></div>
+              <div class="t-xs" style="color:var(--muted)">View details →</div>
+            </div>
+            <div class="cr" style="border-color:var(--green)">
+              <div style="flex:1"><div class="cr-name">Database Systems</div><div class="cr-meta">90.6% · 3 safe skips</div><div class="cr-date" style="color:var(--red);font-size:.8vw">❌ Absence date not shown</div></div>
+              <div class="t-xs" style="color:var(--muted)">View details →</div>
+            </div>
+            <div style="padding:1% 2%;text-align:center;font-size:.9vw;color:var(--muted);font-style:italic">P1: "An extra tap just to see one date"</div>
+          </div>
+        </div>
+      </div>
+      <div class="col a2">
+        <div class="t-sm-h" style="color:var(--green);text-align:center">D6 Prototype — Fixed</div>
+        <div class="mk" style="flex:1">
+          <div class="mk-bar"><span>Student View</span><span style="font-size:.85vw;opacity:.7">Demo · Sample data</span></div>
+          <div class="mk-body">
+            <div style="background:#e8f5ed;padding:1.1% 2%;border-radius:4px;font-size:.88vw;color:#155724">✅ Screen reader: <em>"Data Structures · 81% · Below 80% · 6/6 absences used · 0 remaining · Last absent Nov 5"</em></div>
+            <div class="cr" style="border-color:var(--red)">
+              <div style="flex:1"><div class="cr-name">Data Structures <span class="b b-r">Below 80%</span></div><div class="cr-meta">26/32 · 6/6 absences used · 0 remaining</div><div class="cr-date" style="color:var(--red)">Last absent: Nov 5, 2026</div></div>
+            </div>
+            <div class="cr" style="border-color:var(--red)">
+              <div style="flex:1"><div class="cr-name">HCI <span class="b b-r">Below 80%</span></div><div class="cr-meta">26/32 · 6/6 absences used · 0 remaining</div><div class="cr-date" style="color:var(--red)">Last absent: Nov 12, 2026</div></div>
+            </div>
+            <div class="cr" style="border-color:var(--green)">
+              <div style="flex:1"><div class="cr-name">Database Systems <span class="b b-g">On track</span></div><div class="cr-meta">29/32 · 3/6 absences used · 3 remaining</div><div class="cr-date" style="color:var(--muted)">Last absent: Oct 22, 2026</div></div>
+            </div>
+            <div style="padding:1% 2%;text-align:center;font-size:.9vw;color:#155724;font-style:italic">Date visible immediately — no extra tap needed ✓</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 8: FINAL PROTOTYPE ═══ -->
+<div class="slide" id="s8">
+  <div class="nb"><div class="t-sm-h">Final Prototype · D6 Build</div><div class="lbl" style="opacity:.6">Single-file HTML · No FLEX connection · Sample data</div></div>
+  <div class="ct">
+    <div class="row" style="flex:1;gap:2.5%">
+      <div style="flex:1.5">
+        <div class="mk" style="height:100%">
+          <div class="mk-bar"><span>Attendance Overview</span><span style="font-size:.85vw;opacity:.7">Demo · Sample data · Not connected to FLEX</span></div>
+          <div class="mk-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8%;margin-bottom:.6%">
+              <div style="background:var(--paper);border-radius:4px;padding:1.1% 2%;text-align:center"><div style="font-size:1.5vw;font-weight:900;color:var(--red)">2</div><div class="t-xs" style="color:var(--muted)">Below 80%</div></div>
+              <div style="background:var(--paper);border-radius:4px;padding:1.1% 2%;text-align:center"><div style="font-size:1.5vw;font-weight:900;color:var(--green)">2</div><div class="t-xs" style="color:var(--muted)">On track</div></div>
+              <div style="background:var(--paper);border-radius:4px;padding:1.1% 2%;text-align:center"><div style="font-size:1.5vw;font-weight:900;color:var(--navy)">4</div><div class="t-xs" style="color:var(--muted)">Total courses</div></div>
+            </div>
+            <div style="background:#fdeaea;border-radius:4px;padding:1% 1.8%;font-size:.88vw;color:var(--red);margin-bottom:.4%">⚠️ Priority: Data Structures is below 80%. Check official FLEX and course policy.</div>
+            <div class="cr" style="border-color:var(--red)"><div style="flex:1"><div class="cr-name">Data Structures <span class="b b-r">Below 80%</span></div><div class="cr-meta">26/32 attended · 6/6 absences used · 0 remaining</div><div class="cr-date" style="color:var(--red)">Last absent: Nov 5, 2026</div></div></div>
+            <div class="cr" style="border-color:var(--red)"><div style="flex:1"><div class="cr-name">HCI <span class="b b-r">Below 80%</span></div><div class="cr-meta">26/32 attended · 6/6 absences used · 0 remaining</div><div class="cr-date" style="color:var(--red)">Last absent: Nov 12, 2026</div></div></div>
+            <div class="cr" style="border-color:var(--green)"><div style="flex:1"><div class="cr-name">Database Systems <span class="b b-g">On track</span></div><div class="cr-meta">29/32 attended · 3/6 absences used · 3 remaining</div><div class="cr-date" style="color:var(--muted)">Last absent: Oct 22, 2026</div></div></div>
+            <div class="cr" style="border-color:var(--green)"><div style="flex:1"><div class="cr-name">Operating Systems <span class="b b-g">On track</span></div><div class="cr-meta">30/32 attended · 2/6 absences used · 4 remaining</div><div class="cr-date" style="color:var(--muted)">Last absent: Oct 8, 2026</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col" style="flex:1">
+        <div class="card a1" style="border-left:3.5px solid var(--teal)"><div class="lbl" style="color:var(--teal)">What it shows</div><div class="t-xs" style="margin-top:2%">Courses sorted worst-first · Inline absence date · Absences used vs 6-limit · Risk badge · Priority panel</div></div>
+        <div class="card a2" style="border-left:3.5px solid var(--green)"><div class="lbl" style="color:var(--green)">Accessibility</div><div class="t-xs" style="margin-top:2%">Full accessible name on each row · Dialog title focus on open · Escape closes + returns focus · Full keyboard path</div></div>
+        <div class="card a3" style="border-left:3.5px solid var(--navy)"><div class="lbl" style="color:var(--navy)">What's simulated</div><div class="t-xs" style="margin-top:2%">No FLEX connection · 32-meeting semester sample · Refresh delay is local · Error state triggered by demo control</div></div>
+        <div class="card a4" style="border-left:3.5px solid var(--gold)"><div class="lbl" style="color:#7a5700">Verification done</div><div class="t-xs" style="margin-top:2%">Chrome 320–1280px viewports · No overflow · Badge contrast 4.59:1 · Team reports mobile + TalkBack passed</div></div>
+        <div class="card a5" style="border-left:3.5px solid var(--red)"><div class="lbl" style="color:var(--red)">Not yet done</div><div class="t-xs" style="margin-top:2%">D6 changes not retested with participants · Device/OS/AT version not recorded · Follow-up session needed</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 9: RESPONSIBLE DESIGN ═══ -->
+<div class="slide" id="s9">
+  <div class="nb"><div class="t-sm-h">Responsible Design · 6-Dimension Review</div><div class="lbl" style="opacity:.6">Part A · Team affirmed 2026-11-29</div></div>
+  <div class="ct" style="gap:1.5%">
+    <div class="row" style="gap:1.8%">
+      <div class="card a1" style="flex:1;border-top:3.5px solid var(--navy)"><div class="lbl" style="color:var(--navy)">Privacy</div><div class="t-xs" style="margin-top:2%">Named greeting removed → "Student view". All demo records verified synthetic. No real student data used in prototype or screenshots.</div></div>
+      <div class="card a2" style="flex:1;border-top:3.5px solid var(--teal)"><div class="lbl" style="color:var(--teal)">Agency</div><div class="t-xs" style="margin-top:2%">Shows absences used vs allowance. Explains already-below-threshold case. Does not advise students to miss class — it is a calculation, not advice.</div></div>
+      <div class="card a3" style="flex:1;border-top:3.5px solid var(--gold)"><div class="lbl" style="color:#7a5700">Transparency</div><div class="t-xs" style="margin-top:2%">Timestamp labeled as simulated. "No live FLEX data" message present. Demo cannot be mistaken for a live account view.</div></div>
+    </div>
+    <div class="row" style="gap:1.8%">
+      <div class="card a4" style="flex:1;border-top:3.5px solid var(--green)"><div class="lbl" style="color:var(--green)">Bias</div><div class="t-xs" style="margin-top:2%">Single formula may not fit all course types, labs, or excused absences. 4 fixed demo courses ≠ production. Institution policy validation needed before real use.</div></div>
+      <div class="card a5" style="flex:1;border-top:3.5px solid var(--red)"><div class="lbl" style="color:var(--red)">Fairness</div><div class="t-xs" style="margin-top:2%">Equivalent information must be in both the visual and accessible name. Do not use this prototype for academic decisions or disciplinary outcomes.</div></div>
+      <div class="card a6" style="flex:1;border-top:3.5px solid var(--muted)"><div class="lbl" style="color:var(--muted)">Potential Harms</div><div class="t-xs" style="margin-top:2%">Stale count → false reassurance or false alarm. Already-below status may distress students. Keep demo label + direct students to official FLEX records.</div></div>
+    </div>
+    <div class="card a7" style="background:var(--paper);border:1.5px solid var(--teal)">
+      <div class="t-s" style="color:var(--navy)">⚡ The D6 changes have <strong>not been retested with participants</strong>. D5 results establish the D4 baseline — not the D6 revision. A follow-up usability session is the next concrete step.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 10: LIMITATIONS ═══ -->
+<div class="slide" id="s10">
+  <div class="nb"><div class="t-sm-h">Limitations & What's Next</div><div class="lbl" style="opacity:.6">Honest accounting</div></div>
+  <div class="ct">
+    <div class="row" style="flex:1;gap:3%">
+      <div class="col a1">
+        <div class="t-sm-h" style="color:var(--red);margin-bottom:1.5%">Limitations</div>
+        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:2.5%">
+          <div class="ci" style="border-color:transparent"><div class="ci-icon" style="color:var(--red)">⚠</div><div class="t-s"><strong>5 participants, one university</strong> — no statistical generalization possible from either D1B or D5B</div></div>
+          <div class="ci" style="border-color:transparent"><div class="ci-icon" style="color:var(--red)">⚠</div><div class="t-s"><strong>Remote D1B participants</strong> couldn't share phone screens — narration only for P4 and P5</div></div>
+          <div class="ci" style="border-color:transparent"><div class="ci-icon" style="color:var(--red)">⚠</div><div class="t-s"><strong>No live FLEX data</strong> — delayed, corrected, excused, and course-specific absences not represented</div></div>
+          <div class="ci" style="border-color:transparent"><div class="ci-icon" style="color:var(--red)">⚠</div><div class="t-s"><strong>D6 revision untested</strong> — responds to D5 findings but hasn't been evaluated with users</div></div>
+          <div class="ci" style="border-color:transparent"><div class="ci-icon" style="color:var(--gold)">⚠</div><div class="t-s"><strong>R3 unreconciled</strong> — 100% first-tap activation vs one self-corrected slip not explained in D5 report</div></div>
+        </div>
+      </div>
+      <div class="col a2">
+        <div class="t-sm-h" style="color:var(--green);margin-bottom:1.5%">What's Next</div>
+        <div class="card" style="flex:1;display:flex;flex-direction:column;gap:2.5%">
+          <div class="ci" style="border-color:transparent"><div class="ci-icon" style="color:var(--teal)">→</div><div class="t-s">Follow-up usability session focused on D5 issues, with consistent substep timing logged</div></div>
+          <div class="ci" style="border-color:transparent"><div class="ci-icon" style="color:var(--teal)">→</div><div class="t-s">Mobile + TalkBack/VoiceOver verification with recorded device, OS, and AT version details</div></div>
+          <div class="ci" style="border-color:transparent"><div class="ci-icon" style="color:var(--teal)">→</div><div class="t-s">Test with students managing 6–7 courses before treating removed search as a production decision</div></div>
+          <div class="ci" style="border-color:transparent"><div class="ci-icon" style="color:var(--teal)">→</div><div class="t-s">Verified FLEX data connection with real course-specific attendance rules and stale-data state</div></div>
+          <div class="ci" style="border-color:transparent"><div class="ci-icon" style="color:var(--teal)">→</div><div class="t-s">Opt-in notification feature evaluated separately to close the User Story 3 (proactive alert) gap</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SLIDE 11: CLOSE ═══ -->
+<div class="slide" id="s11">
+  <div style="height:100%;background:linear-gradient(135deg,var(--navy) 55%,var(--teal));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:3%;padding:7%;text-align:center">
+    <div class="lbl a1" style="color:rgba(255,255,255,.55);letter-spacing:.15em">Single Most Significant Takeaway</div>
+    <div class="t-h a2" style="color:#fff;max-width:78%">Seeing P5 stall because a label said "View details" — not a course name — made accessibility real for us</div>
+    <div class="t-b a3" style="color:rgba(255,255,255,.72);max-width:68%">Strong visual hierarchy is not enough. Semantic information has to match what the eye sees. That is what ISS-01 taught us — and it is the change we are most confident in.</div>
+    <div class="a4" style="display:flex;gap:5%;margin-top:2%;padding:1.8% 4%;background:rgba(255,255,255,.1);border-radius:8px;border:1px solid rgba(255,255,255,.18)">
+      <div style="text-align:center"><div style="font-size:2.5vw;font-weight:900">D1 → D6</div><div style="font-size:.95vw;opacity:.65">5 interviews · 5 testers · 7 issues · 9 fixes</div></div>
+      <div style="color:rgba(255,255,255,.25);font-size:2vw">·</div>
+      <div style="text-align:center"><div style="font-size:2.5vw;font-weight:900">83.5</div><div style="font-size:.95vw;opacity:.65">SUS on D4 baseline</div></div>
+      <div style="color:rgba(255,255,255,.25);font-size:2vw">·</div>
+      <div style="text-align:center"><div style="font-size:2.5vw;font-weight:900">Next</div><div style="font-size:.95vw;opacity:.65">Follow-up test with D6 build</div></div>
+    </div>
+    <div class="a5" style="margin-top:1%;padding:1.5% 3.5%;background:rgba(255,255,255,.08);border-radius:6px;border:1px solid rgba(255,255,255,.15)">
+      <div class="t-s" style="color:rgba(255,255,255,.88)">G06-hat &nbsp;·&nbsp; Hashim 23i-0028 &nbsp;·&nbsp; Asif 23i-0648 &nbsp;·&nbsp; Taimoor 23i-0639</div>
+      <div class="t-xs" style="color:rgba(255,255,255,.45);margin-top:1%">CS3014 Applied HCI · FAST-NUCES Islamabad · 2026</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /stage -->
+
+<div id="ctrl">
+  <button onclick="togglePause()" id="pbtn">⏸ Pause</button>
+  <button onclick="prevSlide()">← Prev</button>
+  <button onclick="nextSlide()">Next →</button>
+</div>
+<div id="ctr">1 / 11</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const N = slides.length;
+const DUR = [10000,22000,24000,34000,40000,38000,30000,42000,28000,26000,26000];
+const ASEL = '[class*="a1"],[class*="a2"],[class*="a3"],[class*="a4"],[class*="a5"],[class*="a6"],[class*="a7"],[class*="a8"],[class*="a9"],[class*="ar"],[class*="as"],[class*="af"]';
+let cur=0, paused=false, elapsed=0, lastTick=null;
+
+function resetAnims(slide){
+  slide.querySelectorAll('.a1,.a2,.a3,.a4,.a5,.a6,.a7,.a8,.a9,.ar1,.ar2,.ar3,.ar4,.ar5,.ar6,.ar7,.ar8,.ar9,.as1,.as2,.as3,.as4,.af1,.af2,.af3').forEach(el=>{
+    el.style.animation='none';
+    void el.offsetWidth;
+    el.style.animation='';
+  });
+}
+
+function showSlide(i){
+  slides.forEach((s,j)=>{
+    if(j===i){
+      resetAnims(s);
+      s.classList.add('active');
+    } else {
+      s.classList.remove('active');
+    }
+  });
+  document.getElementById('ctr').textContent=`${i+1} / ${N}`;
+  elapsed=0; lastTick=null;
+  document.getElementById('progress').style.width='0%';
+}
+
+function tick(ts){
+  if(!paused){
+    if(lastTick===null) lastTick=ts;
+    elapsed+=ts-lastTick;
+    lastTick=ts;
+    const pct=Math.min(100,(elapsed/DUR[cur])*100);
+    document.getElementById('progress').style.width=pct+'%';
+    if(elapsed>=DUR[cur] && cur<N-1){cur++;showSlide(cur);}
+  } else {
+    lastTick=null;
+  }
+  requestAnimationFrame(tick);
+}
+
+function togglePause(){
+  paused=!paused;
+  document.getElementById('pbtn').textContent=paused?'▶ Play':'⏸ Pause';
+}
+function nextSlide(){if(cur<N-1){cur++;showSlide(cur);}}
+function prevSlide(){if(cur>0){cur--;showSlide(cur);}}
+
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();togglePause();}
+  if(e.code==='ArrowRight') nextSlide();
+  if(e.code==='ArrowLeft') prevSlide();
+});
+
+showSlide(0);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

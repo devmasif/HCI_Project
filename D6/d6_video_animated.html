@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>G06-HAT · D6 Animated Presentation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1a2744;--navy2:#2C3E6B;--teal:#3A8D8C;--teal2:#4fb3b2;
+  --green:#28A745;--gold:#D4A017;--red:#DC3545;--red2:#ff6b7a;
+  --bg:#08111f;--bg2:#0d1b2e;--paper:#F0F2F5;--white:#fff;
+  --ink:#222;--muted:#8fa3a0;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --ease:cubic-bezier(.25,.46,.45,.94);
+}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif}
+canvas#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+#stage{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:min(100vw,calc(100vh*16/9));
+  height:min(100vh,calc(100vw*9/16));
+  overflow:hidden;background:var(--bg);
+  z-index:1;
+}
+#prog{position:absolute;bottom:0;left:0;height:4px;background:var(--teal);z-index:200;transition:width .3s linear}
+
+/* ── SCENE BASE ── */
+.scene{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transition:opacity .6s ease;
+}
+.scene.on{opacity:1;pointer-events:auto}
+
+/* ── KEYFRAMES ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes slideR{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideL{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
+@keyframes glow{0%,100%{text-shadow:0 0 20px var(--teal2)}50%{text-shadow:0 0 60px var(--teal2),0 0 100px var(--teal)}}
+@keyframes float{0%,100%{transform:translateY(0) rotateY(-8deg) rotateX(2deg)}50%{transform:translateY(-16px) rotateY(8deg) rotateX(-2deg)}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes barUp{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+@keyframes ringDraw{from{stroke-dashoffset:var(--full)}to{stroke-dashoffset:var(--offset)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes countUp{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0% 0 0)}}
+@keyframes typeIn{from{width:0}to{width:100%}}
+
+/* animation helpers */
+.fu{animation:fadeUp .6s var(--spring) both}
+.fd{animation:fadeDown .5s var(--spring) both}
+.pp{animation:pop .5s var(--spring) both}
+.sr{animation:slideR .6s var(--spring) both}
+.sl{animation:slideL .6s var(--spring) both}
+.wi{animation:wipe .7s var(--ease) both}
+.d1{animation-delay:.2s}.d2{animation-delay:.5s}.d3{animation-delay:.8s}
+.d4{animation-delay:1.1s}.d5{animation-delay:1.4s}.d6{animation-delay:1.7s}
+.d7{animation-delay:2.0s}.d8{animation-delay:2.3s}.d9{animation-delay:2.6s}
+
+/* ── TYPOGRAPHY ── */
+.giant{font-size:5.5vw;font-weight:900;line-height:1;letter-spacing:-.03em}
+.huge{font-size:4vw;font-weight:800;line-height:1.1}
+.h1{font-size:3vw;font-weight:700}
+.h2{font-size:2.2vw;font-weight:600}
+.h3{font-size:1.7vw;font-weight:600}
+.body{font-size:1.4vw;line-height:1.5}
+.small{font-size:1.1vw;line-height:1.4}
+.xs{font-size:.9vw}
+.lbl{font-size:.85vw;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.grad{background:linear-gradient(135deg,var(--teal2),var(--white));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad2{background:linear-gradient(135deg,#fff 0%,var(--teal2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.glow-t{animation:glow 2.5s ease-in-out infinite}
+
+/* ── CARDS ── */
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:2.5% 3%;backdrop-filter:blur(8px)}
+.card-teal{background:rgba(58,141,140,.15);border-color:var(--teal);border-radius:12px;padding:2.5% 3%}
+.card-red{background:rgba(220,53,69,.12);border-color:var(--red);border-radius:12px;padding:2% 2.5%}
+.card-gold{background:rgba(212,160,23,.12);border-color:var(--gold);border-radius:12px;padding:2% 2.5%}
+.card-green{background:rgba(40,167,69,.12);border-color:var(--green);border-radius:12px;padding:2% 2.5%}
+.card-light{background:rgba(255,255,255,.95);border-radius:10px;padding:2% 2.5%}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:.25em .8em;border-radius:999px;font-size:.85vw;font-weight:700}
+.badge-r{background:#ff1a2e22;color:var(--red2);border:1.5px solid var(--red)}
+.badge-g{background:#28a74522;color:#4cda72;border:1.5px solid var(--green)}
+.badge-y{background:#d4a01722;color:#f0bc30;border:1.5px solid var(--gold)}
+.badge-t{background:#3a8d8c22;color:var(--teal2);border:1.5px solid var(--teal)}
+
+/* ── SCENE BACKGROUNDS ── */
+.dark-bg{background:var(--bg)}
+.grad-bg{background:radial-gradient(ellipse at 20% 50%,rgba(44,62,107,.6) 0%,var(--bg) 70%)}
+.teal-bg{background:radial-gradient(ellipse at 80% 30%,rgba(58,141,140,.25) 0%,var(--bg) 65%)}
+.red-bg{background:radial-gradient(ellipse at 50% 80%,rgba(220,53,69,.15) 0%,var(--bg) 65%)}
+.green-bg{background:radial-gradient(ellipse at 30% 70%,rgba(40,167,69,.12) 0%,var(--bg) 65%)}
+
+/* ── PROGRESS RING ── */
+.ring-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.ring-num{position:absolute;text-align:center;line-height:1.1}
+.ring svg{transform:rotate(-90deg)}
+
+/* ── BAR CHART ── */
+.bar-chart{display:flex;align-items:flex-end;gap:4%;height:100%}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:4%;flex:1}
+.bar{width:100%;border-radius:6px 6px 0 0;transform-origin:bottom;animation:barUp .8s var(--spring) both}
+.bar-label{font-size:.85vw;color:var(--muted);text-align:center;line-height:1.3;white-space:nowrap}
+.bar-val{font-size:1vw;font-weight:700;color:var(--white)}
+
+/* ── PHONE MOCKUP ── */
+.phone-wrap{perspective:800px;display:flex;align-items:center;justify-content:center}
+.phone{
+  width:18vw;min-height:36vw;
+  background:linear-gradient(160deg,#1e2d4a,#0d1826);
+  border-radius:3vw;
+  border:3px solid rgba(255,255,255,.18);
+  box-shadow:0 0 60px rgba(58,141,140,.3),0 20px 60px rgba(0,0,0,.5),inset 0 0 20px rgba(255,255,255,.04);
+  overflow:hidden;
+  animation:float 4s ease-in-out infinite;
+  display:flex;flex-direction:column;
+  position:relative;
+}
+.phone-notch{width:30%;height:2.5%;background:#0d1826;border-radius:0 0 1vw 1vw;margin:0 auto 2%}
+.phone-screen{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.app-topbar{background:#2C3E6B;color:#fff;padding:3% 4%;font-size:1.1vw;font-weight:600;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.app-topbar-sub{font-size:.7vw;opacity:.6}
+.app-body{flex:1;overflow:hidden;padding:2%;display:flex;flex-direction:column;gap:1.5%;background:#F0F2F5}
+.app-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5%}
+.app-sum-tile{background:#fff;border-radius:4px;padding:3% 2%;text-align:center}
+.app-sum-num{font-size:1.5vw;font-weight:900;line-height:1}
+.app-sum-lbl{font-size:.6vw;color:#666}
+.app-alert{background:#fdeaea;border-radius:4px;padding:2% 3%;font-size:.7vw;color:#dc3545;border-left:3px solid #dc3545}
+.app-course{background:#fff;border-radius:5px;padding:2% 2.5%;border-left:3px solid;display:flex;flex-direction:column;gap:1%}
+.app-course-name{font-size:.85vw;font-weight:700;color:#222;display:flex;align-items:center;gap:4%}
+.app-course-meta{font-size:.65vw;color:#666}
+.app-course-date{font-size:.65vw;font-weight:600}
+
+/* ── BROWSER MOCKUP ── */
+.browser{background:#1e2d4a;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1)}
+.browser-bar{background:#2a3a5c;padding:1.5% 2%;display:flex;align-items:center;gap:1.5%;flex-shrink:0}
+.browser-dot{width:.8vw;height:.8vw;border-radius:50%}
+.browser-url{flex:1;background:rgba(255,255,255,.08);border-radius:4px;padding:.4% 1.5%;font-size:.75vw;color:rgba(255,255,255,.4)}
+.browser-content{background:#F0F2F5;overflow:hidden}
+
+/* ── SPLIT SCREEN ── */
+.split{display:flex;height:100%;position:relative}
+.split-half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3%}
+.split-divider{width:3px;background:linear-gradient(to bottom,transparent,var(--teal),transparent);position:relative}
+.split-label{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--bg);padding:.5% 2%;border-radius:999px;font-size:.9vw;font-weight:700;white-space:nowrap;border:1px solid var(--teal);color:var(--teal2)}
+
+/* ── CHECKMARK LIST ── */
+.check-row{display:flex;align-items:flex-start;gap:2%;padding:1% 0}
+.check-icon{font-size:1.4vw;flex-shrink:0;animation:pop .4s var(--spring) both}
+.check-txt{font-size:1.1vw;line-height:1.4;color:rgba(255,255,255,.88)}
+
+/* ── PARTICIPANT CARD ── */
+.p-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:2% 2.5%;display:flex;flex-direction:column;gap:4%}
+.p-avatar{width:2.5vw;height:2.5vw;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1vw;color:#fff}
+
+/* ── HEXAGON CARDS ── */
+.hex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2%;height:100%}
+.hex-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:3% 2.5%;display:flex;flex-direction:column;gap:4%;align-items:flex-start}
+.hex-icon{font-size:2vw}
+.hex-title{font-size:1.1vw;font-weight:700;color:#fff}
+.hex-body{font-size:.9vw;color:rgba(255,255,255,.65);line-height:1.4}
+
+/* ── ISSUE ITEM ── */
+.issue{display:flex;align-items:flex-start;gap:1.5%;padding:1.2% 2%;border-radius:8px;border-left:4px solid}
+.issue-c{background:rgba(220,53,69,.1);border-color:var(--red)}
+.issue-m{background:rgba(212,160,23,.1);border-color:var(--gold)}
+.issue-n{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.2)}
+.issue-num{font-size:1.1vw;font-weight:900;color:var(--teal2);min-width:2.5vw}
+
+/* ── CONTROLS ── */
+#ctrl{position:fixed;bottom:14px;right:14px;display:flex;gap:6px;z-index:999;opacity:.4;transition:opacity .2s}
+#ctrl:hover{opacity:1}
+#ctrl button{background:rgba(0,0,0,.7);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:5px 12px;cursor:pointer;font-size:12px}
+#sctr{position:fixed;bottom:14px;left:14px;color:rgba(255,255,255,.35);font-size:11px;font-family:monospace;z-index:999}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div id="stage">
+<div id="prog"></div>
+
+<!-- ════════ S1: TITLE ════════ -->
+<div class="scene dark-bg" id="s1" style="align-items:center;justify-content:center;text-align:center">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(58,141,140,.2) 0%,transparent 70%)"></div>
+  <div class="lbl fu d1" style="color:var(--teal2);letter-spacing:.2em;margin-bottom:2%">CS3014 · APPLIED HCI · FAST-NUCES · TEAM G06-HAT</div>
+  <div class="giant grad2 fu d2" style="margin-bottom:1.5%">Attendance Tracking<br>on FLEX</div>
+  <div class="h3 fu d3" style="color:rgba(255,255,255,.55);margin-bottom:4%">D6 Final Report &nbsp;·&nbsp; Revised Prototype &nbsp;·&nbsp; Evidence-Based Iteration</div>
+  <div class="fu d4" style="display:flex;gap:3%;margin-bottom:3%">
+    <div style="text-align:center"><div style="font-size:1.8vw;font-weight:700;color:#fff">Hashim</div><div class="xs" style="color:var(--muted)">23i-0028</div></div>
+    <div style="color:rgba(255,255,255,.2);font-size:2vw;align-self:center">·</div>
+    <div style="text-align:center"><div style="font-size:1.8vw;font-weight:700;color:#fff">Asif</div><div class="xs" style="color:var(--muted)">23i-0648</div></div>
+    <div style="color:rgba(255,255,255,.2);font-size:2vw;align-self:center">·</div>
+    <div style="text-align:center"><div style="font-size:1.8vw;font-weight:700;color:#fff">Taimoor</div><div class="xs" style="color:var(--muted)">23i-0639</div></div>
+  </div>
+  <div class="fu d5" style="display:flex;gap:2%;padding:1.5% 4%;background:rgba(255,255,255,.06);border-radius:12px;border:1px solid rgba(255,255,255,.1)">
+    <div style="text-align:center;padding:0 2%"><div class="huge" style="color:var(--teal2)" id="c1">0</div><div class="xs" style="color:var(--muted)">Interviews</div></div>
+    <div style="width:1px;background:rgba(255,255,255,.1)"></div>
+    <div style="text-align:center;padding:0 2%"><div class="huge" style="color:var(--teal2)" id="c2">0</div><div class="xs" style="color:var(--muted)">Test participants</div></div>
+    <div style="width:1px;background:rgba(255,255,255,.1)"></div>
+    <div style="text-align:center;padding:0 2%"><div class="huge" style="color:var(--gold)" id="c3">0</div><div class="xs" style="color:var(--muted)">Issues found</div></div>
+    <div style="width:1px;background:rgba(255,255,255,.1)"></div>
+    <div style="text-align:center;padding:0 2%"><div class="huge" style="color:var(--green)" id="c4">0</div><div class="xs" style="color:var(--muted)">D6 changes</div></div>
+  </div>
+</div>
+
+<!-- ════════ S2: THE PROBLEM ════════ -->
+<div class="scene grad-bg" id="s2" style="padding:4% 5%">
+  <div class="lbl fd" style="color:var(--teal2);margin-bottom:1%">THE PROBLEM</div>
+  <div class="huge fu d1" style="color:#fff;margin-bottom:3%">FLEX gives students no<br><span class="grad">at-a-glance attendance risk view</span></div>
+  <div style="display:flex;gap:3%;flex:1">
+    <div style="flex:1;display:flex;flex-direction:column;gap:2%">
+      <div class="card-red sr d2" style="display:flex;align-items:flex-start;gap:3%">
+        <div style="font-size:2vw;flex-shrink:0">📱</div>
+        <div><div class="h3" style="color:var(--red2);margin-bottom:2%">Navigation Friction</div><div class="small" style="color:rgba(255,255,255,.7)">Students check each course tab one by one, expanding each to find absence dates buried inside</div></div>
+      </div>
+      <div class="card-gold sr d3" style="display:flex;align-items:flex-start;gap:3%">
+        <div style="font-size:2vw;flex-shrink:0">🧮</div>
+        <div><div class="h3" style="color:#f0bc30;margin-bottom:2%">Cognitive Load</div><div class="small" style="color:rgba(255,255,255,.7)">No automatic calculation — students manually divide attended ÷ held and compare against 80%</div></div>
+      </div>
+      <div class="card sr d4" style="display:flex;align-items:flex-start;gap:3%;border-color:rgba(255,255,255,.15)">
+        <div style="font-size:2vw;flex-shrink:0">🔔</div>
+        <div><div class="h3" style="color:#fff;margin-bottom:2%">No Proactive Alerts</div><div class="small" style="color:rgba(255,255,255,.7)">P5 checked FLEX <span style="color:var(--gold);font-weight:700">50 times/week</span> — zero automated warnings before crossing the 80% threshold</div></div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:3%">
+      <div class="sl d2" style="background:rgba(220,53,69,.08);border:1px solid rgba(220,53,69,.3);border-radius:12px;padding:3%;border-left:4px solid var(--teal)">
+        <div class="small" style="color:rgba(255,255,255,.75);font-style:italic;line-height:1.6">"My attendance dropped to 77% after a delayed upload — I had no idea until I manually checked."</div>
+        <div class="xs" style="color:var(--muted);margin-top:2%">— P1, 7th semester CS · D1B interview</div>
+      </div>
+      <div class="sl d3" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:3%;display:flex;gap:3%;align-items:center">
+        <div style="font-size:2vw">📊</div>
+        <div><div class="small" style="color:#fff;font-weight:600">5 semi-structured interviews</div><div class="xs" style="color:var(--muted)">Oct 1 & 3, 2026 · 3 in-person · 2 Google Meet<br>3rd, 5th, 7th semester CS/DS students</div></div>
+      </div>
+      <div class="sl d4" style="display:flex;gap:2%">
+        <div style="flex:1;text-align:center;background:rgba(220,53,69,.1);border:1px solid rgba(220,53,69,.3);border-radius:10px;padding:3%"><div class="h2" style="color:var(--red2)" id="cnt-50">0</div><div class="xs" style="color:var(--muted)">checks/week (P5)</div></div>
+        <div style="flex:1;text-align:center;background:rgba(212,160,23,.1);border:1px solid rgba(212,160,23,.3);border-radius:10px;padding:3%"><div class="h2" style="color:#f0bc30" id="cnt-77">0</div><div class="xs" style="color:var(--muted)">sudden drop (P1)</div></div>
+        <div style="flex:1;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:3%"><div class="h2" style="color:var(--teal2)">80%</div><div class="xs" style="color:var(--muted)">threshold = de-reg</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ S3: REQUIREMENTS ════════ -->
+<div class="scene teal-bg" id="s3" style="padding:3.5% 5%">
+  <div class="lbl fd" style="color:var(--teal2);margin-bottom:.5%">D2 · FOUR MEASURABLE REQUIREMENTS</div>
+  <div class="h1 fu d1" style="color:#fff;margin-bottom:2.5%">What success <span class="grad">looks like</span></div>
+  <div style="display:flex;gap:2%;flex:1">
+
+    <div class="card pp d1" style="flex:1;border-top:3px solid var(--teal);display:flex;flex-direction:column;gap:4%;align-items:center;text-align:center">
+      <div class="ring-wrap" style="width:6vw;height:6vw">
+        <svg width="100%" height="100%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="8"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--teal)" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="66" class="ring-ani" style="animation:ringDraw 1.2s .5s var(--ease) both;--full:264;--offset:26"/></svg>
+        <div class="ring-num"><div style="font-size:1.3vw;font-weight:900;color:#fff">90%</div><div style="font-size:.55vw;color:var(--muted)">target</div></div>
+      </div>
+      <div class="lbl" style="color:var(--teal2)">R1 · Navigation</div>
+      <div class="h3" style="color:#fff">Find recent absence</div>
+      <div class="xs" style="color:rgba(255,255,255,.6)">≥ 90% locate most recent absent date in <strong style="color:#fff">under 5 seconds</strong> without expanding a menu</div>
+    </div>
+
+    <div class="card pp d2" style="flex:1;border-top:3px solid var(--green);display:flex;flex-direction:column;gap:4%;align-items:center;text-align:center">
+      <div class="ring-wrap" style="width:6vw;height:6vw">
+        <svg width="100%" height="100%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="8"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--green)" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" class="ring-ani" style="animation:ringDraw 1.2s .8s var(--ease) both;--full:264;--offset:0"/></svg>
+        <div class="ring-num"><div style="font-size:1.3vw;font-weight:900;color:#fff">100%</div><div style="font-size:.55vw;color:var(--muted)">target</div></div>
+      </div>
+      <div class="lbl" style="color:#4cda72">R2 · Cognitive Load</div>
+      <div class="h3" style="color:#fff">No mental math</div>
+      <div class="xs" style="color:rgba(255,255,255,.6)"><strong style="color:#fff">100%</strong> of users state safe absence count without calculating it themselves</div>
+    </div>
+
+    <div class="card pp d3" style="flex:1;border-top:3px solid var(--gold);display:flex;flex-direction:column;gap:4%;align-items:center;text-align:center">
+      <div class="ring-wrap" style="width:6vw;height:6vw">
+        <svg width="100%" height="100%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="8"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--gold)" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="13" class="ring-ani" style="animation:ringDraw 1.2s 1.1s var(--ease) both;--full:264;--offset:13"/></svg>
+        <div class="ring-num"><div style="font-size:1.3vw;font-weight:900;color:#fff">95%</div><div style="font-size:.55vw;color:var(--muted)">target</div></div>
+      </div>
+      <div class="lbl" style="color:#f0bc30">R3 · Touch Targets</div>
+      <div class="h3" style="color:#fff">Mobile-friendly</div>
+      <div class="xs" style="color:rgba(255,255,255,.6)">≥ 95% complete course switching <strong style="color:#fff">without a mis-tap</strong> on first attempt</div>
+    </div>
+
+    <div class="card pp d4" style="flex:1;border-top:3px solid var(--red);display:flex;flex-direction:column;gap:4%;align-items:center;text-align:center">
+      <div class="ring-wrap" style="width:6vw;height:6vw">
+        <svg width="100%" height="100%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="8"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--red)" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="88" class="ring-ani" style="animation:ringDraw 1.2s 1.4s var(--ease) both;--full:264;--offset:88"/></svg>
+        <div class="ring-num"><div style="font-size:1.3vw;font-weight:900;color:#fff">3s</div><div style="font-size:.55vw;color:var(--muted)">target</div></div>
+      </div>
+      <div class="lbl" style="color:var(--red2)">R4 · Visual Hierarchy</div>
+      <div class="h3" style="color:#fff">Spot risk instantly</div>
+      <div class="xs" style="color:rgba(255,255,255,.6)">Identify lowest-attendance course in <strong style="color:#fff">under 3 seconds</strong></div>
+    </div>
+
+  </div>
+  <div class="fu d5" style="text-align:center;margin-top:2%;padding:1.2% 3%;background:rgba(255,255,255,.04);border-radius:8px;border:1px solid rgba(255,255,255,.08)">
+    <div class="small" style="color:rgba(255,255,255,.65)">Selected concept: <strong style="color:#fff">T-1 Risk-Sorted List</strong> — the only alternative covering all four requirements (chosen from 15 individually generated concepts)</div>
+  </div>
+</div>
+
+<!-- ════════ S4: EXPERT INSPECTION ════════ -->
+<div class="scene red-bg" id="s4" style="padding:3% 5%">
+  <div class="lbl fd" style="color:var(--red2);margin-bottom:.5%">D5A · EXPERT INSPECTION</div>
+  <div style="display:flex;align-items:baseline;gap:2%;margin-bottom:2%">
+    <div class="huge fu d1" style="color:#fff">7 Issues Found</div>
+    <div class="h3 fu d2" style="color:rgba(255,255,255,.45)">Nielsen's Heuristics · Cognitive Walkthrough · Accessibility Review</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:1.4%">
+    <div class="issue issue-c sr d1"><div class="issue-num">01</div><div style="flex:1"><div class="small" style="color:#fff;font-weight:600">Critical — Screen-reader information barrier</div><div class="xs" style="color:rgba(255,255,255,.55)">Generic row label hid course name, % and safe-skip count — P5 on TalkBack heard only "View details button"</div></div><span class="badge badge-r">Accessibility</span></div>
+    <div class="issue issue-c sr d2"><div class="issue-num">02</div><div style="flex:1"><div class="small" style="color:#fff;font-weight:600">Critical — Absence date buried inside dialog</div><div class="xs" style="color:rgba(255,255,255,.55)">Inline card omitted the latest absence date, requiring a tap — directly failed R1</div></div><span class="badge badge-r">R1 Miss</span></div>
+    <div class="issue issue-m sr d3"><div class="issue-num">03</div><div style="flex:1"><div class="small" style="color:#fff;font-weight:600">Major — "0 safe skips" misread as already failed</div><div class="xs" style="color:rgba(255,255,255,.55)">Participants hesitated thinking zero meant they already crossed the 80% threshold</div></div><span class="badge badge-y">Comprehension</span></div>
+    <div class="issue issue-m sr d4"><div class="issue-num">04</div><div style="flex:1"><div class="small" style="color:#fff;font-weight:600">Major — Dialog focused close button before course context</div><div class="xs" style="color:rgba(255,255,255,.55)">Screen-reader users heard the close control first, without orientation to which course was open</div></div><span class="badge badge-y">Dialog Focus</span></div>
+    <div style="display:flex;gap:1.5%" class="fu d5">
+      <div class="issue issue-n" style="flex:1"><div class="issue-num">05</div><div class="xs" style="color:rgba(255,255,255,.65)"><strong style="color:#fff">Stale data recency unclear</strong> after refresh failure</div></div>
+      <div class="issue issue-n" style="flex:1"><div class="issue-num">06</div><div class="xs" style="color:rgba(255,255,255,.65)"><strong style="color:#fff">Search bar</strong> = unnecessary debt for 4 fixed courses</div></div>
+      <div class="issue issue-n" style="flex:1"><div class="issue-num">07</div><div class="xs" style="color:rgba(255,255,255,.65)"><strong style="color:#fff">Watch badge contrast</strong> ~2.8:1 — below WCAG AA</div></div>
+    </div>
+    <div class="card fu d6" style="border-color:rgba(255,255,255,.1);margin-top:.5%">
+      <div class="small" style="color:rgba(255,255,255,.75)">ISS-01 & ISS-02 flagged as highest severity → <strong style="color:#fff">drove the entire D6 revision</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ S5: USABILITY TEST ════════ -->
+<div class="scene teal-bg" id="s5" style="padding:3% 5%">
+  <div class="lbl fd" style="color:var(--teal2);margin-bottom:.5%">D5B · USABILITY TEST</div>
+  <div class="h1 fu d1" style="color:#fff;margin-bottom:2%">5 Participants · 4 Tasks</div>
+  <div style="display:flex;gap:3%;flex:1">
+    <div style="flex:2.5;display:flex;flex-direction:column;gap:1.8%">
+      <!-- Task rows -->
+      <div class="fu d1" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:2.5fr 1fr 1fr 1.3fr;padding:1.2% 2%;background:rgba(44,62,107,.5)">
+          <div class="xs" style="font-weight:600;color:var(--teal2)">Task</div><div class="xs" style="font-weight:600;color:var(--teal2)">Mean</div><div class="xs" style="font-weight:600;color:var(--teal2)">Median</div><div class="xs" style="font-weight:600;color:var(--teal2)">Completion</div>
+        </div>
+        <div style="display:grid;grid-template-columns:2.5fr 1fr 1fr 1.3fr;padding:1% 2%;border-bottom:1px solid rgba(255,255,255,.06);align-items:center">
+          <div class="xs" style="color:rgba(255,255,255,.8)"><strong>T1</strong> · Identify lowest course + recent absence</div>
+          <div class="xs" style="color:#fff">5.28 s</div><div class="xs" style="color:#fff">4.80 s</div>
+          <span class="badge badge-y">4/5 · 80%</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2.5fr 1fr 1fr 1.3fr;padding:1% 2%;border-bottom:1px solid rgba(255,255,255,.06);align-items:center;background:rgba(255,255,255,.02)">
+          <div class="xs" style="color:rgba(255,255,255,.8)"><strong>T2</strong> · State safe-absence margin</div>
+          <div class="xs" style="color:#fff">3.78 s</div><div class="xs" style="color:#fff">3.40 s</div>
+          <span class="badge badge-g">5/5 · 100%</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2.5fr 1fr 1fr 1.3fr;padding:1% 2%;border-bottom:1px solid rgba(255,255,255,.06);align-items:center">
+          <div class="xs" style="color:rgba(255,255,255,.8)"><strong>T3</strong> · Inspect full course record</div>
+          <div class="xs" style="color:#fff">7.58 s</div><div class="xs" style="color:#fff">7.10 s</div>
+          <span class="badge badge-g">5/5 · 100%</span>
+        </div>
+        <div style="display:grid;grid-template-columns:2.5fr 1fr 1fr 1.3fr;padding:1% 2%;align-items:center;background:rgba(255,255,255,.02)">
+          <div class="xs" style="color:rgba(255,255,255,.8)"><strong>T4</strong> · Recover from refresh error</div>
+          <div class="xs" style="color:#fff">5.48 s</div><div class="xs" style="color:#fff">5.40 s</div>
+          <span class="badge badge-g">5/5 · 100%</span>
+        </div>
+      </div>
+      <!-- R status -->
+      <div class="fu d2" style="display:flex;gap:1.5%">
+        <div style="flex:1;background:rgba(40,167,69,.12);border:1px solid var(--green);border-radius:8px;padding:1.5% 2%"><div class="xs" style="color:#4cda72;font-weight:700">R2 ✓ Met</div><div style="font-size:.8vw;color:rgba(255,255,255,.55);margin-top:1%">100% completed T2 without arithmetic</div></div>
+        <div style="flex:1;background:rgba(40,167,69,.12);border:1px solid var(--green);border-radius:8px;padding:1.5% 2%"><div class="xs" style="color:#4cda72;font-weight:700">R4 ✓ Met</div><div style="font-size:.8vw;color:rgba(255,255,255,.55);margin-top:1%">Lowest course identified in &lt; 3 seconds</div></div>
+        <div style="flex:1;background:rgba(212,160,23,.12);border:1px solid var(--gold);border-radius:8px;padding:1.5% 2%"><div class="xs" style="color:#f0bc30;font-weight:700">R1 ⚠ Partial</div><div style="font-size:.8vw;color:rgba(255,255,255,.55);margin-top:1%">P5 (TalkBack) needed prompt; date required tap</div></div>
+      </div>
+      <!-- Quotes -->
+      <div class="fu d3" style="display:flex;gap:1.5%">
+        <div style="flex:1;background:rgba(255,255,255,.04);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:1.5% 2%"><div class="xs" style="color:rgba(255,255,255,.75);font-style:italic">"Tapping a popup just to see one date feels like an extra step."</div><div style="font-size:.7vw;color:var(--muted);margin-top:1%">— P1</div></div>
+        <div style="flex:1;background:rgba(255,255,255,.04);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:1.5% 2%"><div class="xs" style="color:rgba(255,255,255,.75);font-style:italic">"It said 'View details' — I couldn't tell which course or what the percentage was."</div><div style="font-size:.7vw;color:var(--muted);margin-top:1%">— P5, TalkBack</div></div>
+      </div>
+    </div>
+    <!-- Score rings -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:2%;justify-content:center;align-items:center">
+      <div class="pp d2" style="text-align:center">
+        <div class="ring-wrap" style="width:9vw;height:9vw">
+          <svg width="100%" height="100%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--teal)" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="40" style="animation:ringDraw 1.5s .4s var(--ease) both;--full:264;--offset:40"/></svg>
+          <div class="ring-num"><div class="h2" style="color:#fff" id="sus-num">0</div><div style="font-size:.6vw;color:var(--muted)">/100</div></div>
+        </div>
+        <div class="xs" style="color:rgba(255,255,255,.6);margin-top:1%">System Usability Scale</div>
+      </div>
+      <div class="pp d3" style="text-align:center">
+        <div class="ring-wrap" style="width:9vw;height:9vw">
+          <svg width="100%" height="100%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--green)" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="20" style="animation:ringDraw 1.5s .7s var(--ease) both;--full:264;--offset:20"/></svg>
+          <div class="ring-num"><div class="h2" style="color:#fff" id="seq-num">0</div><div style="font-size:.6vw;color:var(--muted)">/7</div></div>
+        </div>
+        <div class="xs" style="color:rgba(255,255,255,.6);margin-top:1%">Single Ease Question</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ S6: D6 CHANGES ════════ -->
+<div class="scene green-bg" id="s6" style="padding:3% 5%">
+  <div class="lbl fd" style="color:#4cda72;margin-bottom:.5%">D6 ITERATION LOG</div>
+  <div style="display:flex;align-items:baseline;gap:2%;margin-bottom:2.5%">
+    <div class="huge fu d1" style="color:#fff">9 Changes.</div>
+    <div class="h2 fu d2" style="color:rgba(255,255,255,.5)">Every one traced to a D5 finding.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:1.1%">
+    <div class="check-row sr d1"><div class="check-icon" style="color:#4cda72">✅</div><div class="check-txt"><strong style="color:#fff">ISS-02 → Inline absence date</strong> — latest absence now visible on each card, no tap needed <span class="badge badge-g" style="font-size:.7vw">R1 Fixed</span></div></div>
+    <div class="check-row sr d2"><div class="check-icon" style="color:#4cda72">✅</div><div class="check-txt"><strong style="color:#fff">ISS-01 → Full accessible name</strong> — row announces: course, %, risk, absences used/remaining, last absence <span class="badge badge-t" style="font-size:.7vw">Accessibility</span></div></div>
+    <div class="check-row sr d3"><div class="check-icon" style="color:#4cda72">✅</div><div class="check-txt"><strong style="color:#fff">ISS-03 → Clarify zero absences remaining</strong> — shows absences used out of 6-absence semester limit</div></div>
+    <div class="check-row sr d4"><div class="check-icon" style="color:#4cda72">✅</div><div class="check-txt"><strong style="color:#fff">ISS-04 → Dialog focus & relationship</strong> — opening focuses course title; Escape closes and returns focus</div></div>
+    <div class="check-row sr d5"><div class="check-icon" style="color:#4cda72">✅</div><div class="check-txt"><strong style="color:#fff">ISS-05 → Honest data-source labeling</strong> — timestamp marked simulated; "No live FLEX connection" stated</div></div>
+    <div class="check-row sr d6"><div class="check-icon" style="color:#4cda72">✅</div><div class="check-txt"><strong style="color:#fff">ISS-06 → Remove search, rework hierarchy</strong> — priority panel, risk-ordered cards; redundant search removed</div></div>
+    <div class="check-row sr d7"><div class="check-icon" style="color:#4cda72">✅</div><div class="check-txt"><strong style="color:#fff">ISS-07 → Warning badge contrast fixed</strong> — now 4.59:1 border/bg · 6.99:1 text/bg — WCAG AA ✓</div></div>
+    <div style="display:flex;gap:2%" class="fu d8">
+      <div class="check-row" style="flex:1;padding:0"><div class="check-icon" style="color:#4cda72">✅</div><div class="check-txt"><strong style="color:#fff">Privacy</strong> — named greeting → generic "Student view / ST"</div></div>
+      <div class="check-row" style="flex:1;padding:0"><div class="check-icon" style="color:#4cda72">✅</div><div class="check-txt"><strong style="color:#fff">Policy</strong> — sample corrected: 32 meetings, max 6 absences</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ S7: PROTOTYPE SCREENS ════════ -->
+<div class="scene" id="s7" style="background:radial-gradient(ellipse at 30% 50%,rgba(44,62,107,.5),var(--bg) 70%);padding:3% 4%">
+  <div class="lbl fd" style="color:var(--teal2);margin-bottom:.5%">D6 PROTOTYPE · BEFORE & AFTER</div>
+  <div class="h1 fu d1" style="color:#fff;margin-bottom:2%">The <span class="grad">final build</span> — what changed</div>
+
+  <div style="display:flex;gap:3%;flex:1;align-items:stretch">
+
+    <!-- BEFORE: D4 -->
+    <div class="sl d1" style="flex:1;display:flex;flex-direction:column;gap:1.5%">
+      <div style="text-align:center;padding:1% 2%;background:rgba(220,53,69,.15);border:1px solid rgba(220,53,69,.4);border-radius:8px"><div class="small" style="color:var(--red2);font-weight:700">D4 — Before</div></div>
+      <div class="browser" style="flex:1;display:flex;flex-direction:column">
+        <div class="browser-bar"><div class="browser-dot" style="background:#ff5f57"></div><div class="browser-dot" style="background:#febc2e"></div><div class="browser-dot" style="background:#28c840"></div><div class="browser-url">flex.nuces.edu.pk/attendance</div></div>
+        <div class="browser-content" style="flex:1;padding:2%;display:flex;flex-direction:column;gap:1.5%">
+          <div style="background:#fdeaea;border-radius:4px;padding:1.5% 2%;font-size:.85vw;color:var(--red);border-left:3px solid var(--red)">⚠️ Screen reader heard: <em>"View details button"</em> — no course info</div>
+          <!-- Course cards D4 style (no dates) -->
+          <div style="background:#fff;border-radius:5px;padding:1.5% 2%;border-left:3px solid var(--red);display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-size:.95vw;font-weight:700;color:#222">Data Structures</div><div style="font-size:.75vw;color:#666">81% · 0 safe skips</div><div style="font-size:.7vw;color:var(--red);font-style:italic">❌ No absence date shown</div></div>
+            <div style="font-size:.8vw;color:#3A8D8C;border:1px solid #3A8D8C;border-radius:4px;padding:.3% 1.2%">View details →</div>
+          </div>
+          <div style="background:#fff;border-radius:5px;padding:1.5% 2%;border-left:3px solid var(--red);display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-size:.95vw;font-weight:700;color:#222">HCI</div><div style="font-size:.75vw;color:#666">81% · 0 safe skips</div><div style="font-size:.7vw;color:var(--red);font-style:italic">❌ No absence date shown</div></div>
+            <div style="font-size:.8vw;color:#3A8D8C;border:1px solid #3A8D8C;border-radius:4px;padding:.3% 1.2%">View details →</div>
+          </div>
+          <div style="background:#fff;border-radius:5px;padding:1.5% 2%;border-left:3px solid var(--green);display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-size:.95vw;font-weight:700;color:#222">Database Systems</div><div style="font-size:.75vw;color:#666">90.6% · 3 safe skips</div><div style="font-size:.7vw;color:var(--red);font-style:italic">❌ No absence date shown</div></div>
+            <div style="font-size:.8vw;color:#3A8D8C;border:1px solid #3A8D8C;border-radius:4px;padding:.3% 1.2%">View details →</div>
+          </div>
+          <div style="text-align:center;font-size:.8vw;color:#888;font-style:italic;margin-top:1%">P1: "An extra tap just to see one date"</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIVIDER -->
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1%;flex-shrink:0">
+      <div style="width:2px;flex:1;background:linear-gradient(to bottom,transparent,var(--teal),transparent)"></div>
+      <div style="background:var(--teal);color:#fff;border-radius:50%;width:3vw;height:3vw;display:flex;align-items:center;justify-content:center;font-size:1.3vw;font-weight:900;box-shadow:0 0 20px var(--teal);flex-shrink:0">→</div>
+      <div style="width:2px;flex:1;background:linear-gradient(to bottom,var(--teal),transparent)"></div>
+    </div>
+
+    <!-- AFTER: D6 -->
+    <div class="sr d2" style="flex:1;display:flex;flex-direction:column;gap:1.5%">
+      <div style="text-align:center;padding:1% 2%;background:rgba(40,167,69,.15);border:1px solid rgba(40,167,69,.4);border-radius:8px"><div class="small" style="color:#4cda72;font-weight:700">D6 — After</div></div>
+      <div class="browser" style="flex:1;display:flex;flex-direction:column">
+        <div class="browser-bar"><div class="browser-dot" style="background:#ff5f57"></div><div class="browser-dot" style="background:#febc2e"></div><div class="browser-dot" style="background:#28c840"></div><div class="browser-url">Student View · Demo · No live FLEX data</div></div>
+        <div class="browser-content" style="flex:1;padding:2%;display:flex;flex-direction:column;gap:1.5%">
+          <div style="background:#e8f5ed;border-radius:4px;padding:1.5% 2%;font-size:.8vw;color:#155724;border-left:3px solid var(--green)">✅ Screen reader: <em>"Data Structures · 81% · Below 80% · 6/6 absences used · Last absent Nov 5"</em></div>
+          <!-- Summary row -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1%">
+            <div style="background:#fff;border-radius:4px;padding:1.2% 2%;text-align:center"><div style="font-size:1.2vw;font-weight:900;color:var(--red)">2</div><div style="font-size:.6vw;color:#666">Below 80%</div></div>
+            <div style="background:#fff;border-radius:4px;padding:1.2% 2%;text-align:center"><div style="font-size:1.2vw;font-weight:900;color:var(--green)">2</div><div style="font-size:.6vw;color:#666">On track</div></div>
+            <div style="background:#fff;border-radius:4px;padding:1.2% 2%;text-align:center"><div style="font-size:1.2vw;font-weight:900;color:#2C3E6B">4</div><div style="font-size:.6vw;color:#666">Total</div></div>
+          </div>
+          <div style="background:#fff;border-radius:5px;padding:1.5% 2%;border-left:3px solid var(--red)">
+            <div style="font-size:.95vw;font-weight:700;color:#222">Data Structures <span style="background:#fdeaea;color:var(--red);border:1px solid var(--red);border-radius:999px;font-size:.6vw;padding:.2em .6em;font-weight:700">Below 80%</span></div>
+            <div style="font-size:.7vw;color:#666">26/32 · 6/6 absences used · 0 remaining</div>
+            <div style="font-size:.7vw;color:var(--red);font-weight:700">Last absent: Nov 5, 2026 ✓</div>
+          </div>
+          <div style="background:#fff;border-radius:5px;padding:1.5% 2%;border-left:3px solid var(--red)">
+            <div style="font-size:.95vw;font-weight:700;color:#222">HCI <span style="background:#fdeaea;color:var(--red);border:1px solid var(--red);border-radius:999px;font-size:.6vw;padding:.2em .6em;font-weight:700">Below 80%</span></div>
+            <div style="font-size:.7vw;color:#666">26/32 · 6/6 absences used · 0 remaining</div>
+            <div style="font-size:.7vw;color:var(--red);font-weight:700">Last absent: Nov 12, 2026 ✓</div>
+          </div>
+          <div style="text-align:center;font-size:.8vw;color:#155724;font-style:italic;margin-top:1%">Date visible immediately — no extra tap ✓</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════ S8: PROTOTYPE PHONE MOCKUP ════════ -->
+<div class="scene" id="s8" style="background:radial-gradient(ellipse at 70% 40%,rgba(58,141,140,.2),var(--bg) 70%);display:flex;align-items:center;padding:3% 5%">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:3%">
+    <div class="lbl fd" style="color:var(--teal2)">FINAL PROTOTYPE</div>
+    <div class="huge fu d1" style="color:#fff">The working<br><span class="grad">D6 build</span></div>
+    <div class="fu d2" style="display:flex;flex-direction:column;gap:1.5%">
+      <div class="card" style="border-left:3px solid var(--teal);border-top:none;border-right:none;border-bottom:none"><div class="xs" style="color:var(--teal2);font-weight:700;margin-bottom:1%">What it shows</div><div class="xs" style="color:rgba(255,255,255,.65)">Courses sorted worst-first · Inline absence date · Absences used vs 6-limit · Priority panel</div></div>
+      <div class="card" style="border-left:3px solid var(--green);border-top:none;border-right:none;border-bottom:none"><div class="xs" style="color:#4cda72;font-weight:700;margin-bottom:1%">Accessibility</div><div class="xs" style="color:rgba(255,255,255,.65)">Full accessible name · Dialog title focus · Escape returns focus · Keyboard navigable</div></div>
+      <div class="card" style="border-left:3px solid var(--gold);border-top:none;border-right:none;border-bottom:none"><div class="xs" style="color:#f0bc30;font-weight:700;margin-bottom:1%">Verified at</div><div class="xs" style="color:rgba(255,255,255,.65)">Chrome 320–1280px · No overflow · Badge contrast 4.59:1 · Team reports mobile + TalkBack passed</div></div>
+      <div class="card" style="border-left:3px solid var(--red);border-top:none;border-right:none;border-bottom:none"><div class="xs" style="color:var(--red2);font-weight:700;margin-bottom:1%">Still needed</div><div class="xs" style="color:rgba(255,255,255,.65)">D6 changes not yet retested with participants · Follow-up usability session next</div></div>
+    </div>
+  </div>
+
+  <!-- PHONE MOCKUP -->
+  <div style="flex:1;display:flex;justify-content:center;align-items:center">
+    <div class="phone fu d2" style="animation:float 4s ease-in-out infinite;width:17vw">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="app-topbar">
+          <span>Attendance</span>
+          <span class="app-topbar-sub">Demo · Sample data</span>
+        </div>
+        <div class="app-body">
+          <div class="app-summary">
+            <div class="app-sum-tile"><div class="app-sum-num" style="color:var(--red)">2</div><div class="app-sum-lbl">Below 80%</div></div>
+            <div class="app-sum-tile"><div class="app-sum-num" style="color:var(--green)">2</div><div class="app-sum-lbl">On track</div></div>
+            <div class="app-sum-tile"><div class="app-sum-num" style="color:#2C3E6B">4</div><div class="app-sum-lbl">Total</div></div>
+          </div>
+          <div class="app-alert">⚠️ Data Structures is below 80%</div>
+          <div class="app-course" style="border-color:var(--red)">
+            <div class="app-course-name">Data Structures <span style="background:#fdeaea;color:var(--red);border:1px solid var(--red);border-radius:999px;font-size:.5vw;padding:.2em .5em">Below 80%</span></div>
+            <div class="app-course-meta">26/32 · 6/6 absences · 0 remaining</div>
+            <div class="app-course-date" style="color:var(--red)">Last absent: Nov 5, 2026</div>
+          </div>
+          <div class="app-course" style="border-color:var(--red)">
+            <div class="app-course-name">HCI <span style="background:#fdeaea;color:var(--red);border:1px solid var(--red);border-radius:999px;font-size:.5vw;padding:.2em .5em">Below 80%</span></div>
+            <div class="app-course-meta">26/32 · 6/6 absences · 0 remaining</div>
+            <div class="app-course-date" style="color:var(--red)">Last absent: Nov 12, 2026</div>
+          </div>
+          <div class="app-course" style="border-color:var(--green)">
+            <div class="app-course-name">Database Systems <span style="background:#e8f5ed;color:var(--green);border:1px solid var(--green);border-radius:999px;font-size:.5vw;padding:.2em .5em">On track</span></div>
+            <div class="app-course-meta">29/32 · 3/6 absences · 3 remaining</div>
+            <div class="app-course-date" style="color:#666">Last absent: Oct 22, 2026</div>
+          </div>
+          <div class="app-course" style="border-color:var(--green)">
+            <div class="app-course-name">Operating Systems <span style="background:#e8f5ed;color:var(--green);border:1px solid var(--green);border-radius:999px;font-size:.5vw;padding:.2em .5em">On track</span></div>
+            <div class="app-course-meta">30/32 · 2/6 absences · 4 remaining</div>
+            <div class="app-course-date" style="color:#666">Last absent: Oct 8, 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ S9: RESPONSIBLE DESIGN ════════ -->
+<div class="scene" id="s9" style="background:radial-gradient(ellipse at 60% 30%,rgba(58,141,140,.2),var(--bg) 70%);padding:3% 5%">
+  <div class="lbl fd" style="color:var(--teal2);margin-bottom:.5%">RESPONSIBLE DESIGN · 6-DIMENSION REVIEW</div>
+  <div class="h1 fu d1" style="color:#fff;margin-bottom:2%">Team affirmed <span class="grad">2026-11-29</span></div>
+  <div class="hex-grid" style="flex:1">
+    <div class="hex-card pp d1"><div class="hex-icon">🔒</div><div class="hex-title" style="color:var(--teal2)">Privacy</div><div class="hex-body">Named greeting removed → "Student view". All demo records verified synthetic. No real student data used.</div></div>
+    <div class="hex-card pp d2"><div class="hex-icon">🧭</div><div class="hex-title" style="color:#4cda72">Agency</div><div class="hex-body">Shows absences used vs allowance. Explains already-below threshold. Does not advise students to miss class.</div></div>
+    <div class="hex-card pp d3"><div class="hex-icon">🔎</div><div class="hex-title" style="color:#f0bc30">Transparency</div><div class="hex-body">Timestamp labeled simulated. "No live FLEX data" message present. Cannot be mistaken for a live account.</div></div>
+    <div class="hex-card pp d4"><div class="hex-icon">⚖️</div><div class="hex-title" style="color:var(--red2)">Bias</div><div class="hex-body">Single formula may not fit all course types. 4 fixed courses ≠ production. Institution policy validation needed.</div></div>
+    <div class="hex-card pp d5"><div class="hex-icon">🤝</div><div class="hex-title" style="color:#a78bfa">Fairness</div><div class="hex-body">Equivalent information in accessible name and keyboard path. Do not use for academic decisions.</div></div>
+    <div class="hex-card pp d6"><div class="hex-icon">⚠️</div><div class="hex-title" style="color:rgba(255,255,255,.8)">Potential Harms</div><div class="hex-body">Stale count → false reassurance. Already-below status may distress students. Keep demo clearly labeled.</div></div>
+  </div>
+</div>
+
+<!-- ════════ S10: CLOSE ════════ -->
+<div class="scene" id="s10" style="background:linear-gradient(135deg,#060e1a 0%,var(--navy) 50%,#0a1f1f 100%);align-items:center;justify-content:center;text-align:center;padding:6%">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(58,141,140,.15),transparent 70%)"></div>
+  <div class="lbl fu d1" style="color:rgba(255,255,255,.4);letter-spacing:.2em;margin-bottom:2%">SINGLE MOST SIGNIFICANT TAKEAWAY</div>
+  <div class="giant grad2 fu d2" style="max-width:85%;margin:0 auto 3%">Seeing P5 stall because a label said "View details" made accessibility real for us</div>
+  <div class="h3 fu d3" style="color:rgba(255,255,255,.6);max-width:65%;margin:0 auto 4%">Strong visual hierarchy is not enough. Semantic information has to match what the eye sees. That is what ISS-01 taught us.</div>
+  <div class="fu d4" style="display:flex;gap:3%;justify-content:center;padding:1.5% 4%;background:rgba(255,255,255,.06);border-radius:12px;border:1px solid rgba(255,255,255,.1);margin-bottom:3%">
+    <div style="text-align:center"><div class="h2" style="color:var(--teal2)">D1 → D6</div><div class="xs" style="color:var(--muted)">5 interviews · 5 testers · 7 issues · 9 fixes</div></div>
+    <div style="color:rgba(255,255,255,.15);font-size:2vw;align-self:center">·</div>
+    <div style="text-align:center"><div class="h2" style="color:#fff">83.5</div><div class="xs" style="color:var(--muted)">SUS on D4 baseline</div></div>
+    <div style="color:rgba(255,255,255,.15);font-size:2vw;align-self:center">·</div>
+    <div style="text-align:center"><div class="h2" style="color:var(--green)">Next</div><div class="xs" style="color:var(--muted)">Follow-up test with D6 build</div></div>
+  </div>
+  <div class="fu d5" style="padding:1.2% 3%;background:rgba(255,255,255,.05);border-radius:8px;border:1px solid rgba(255,255,255,.1)">
+    <div class="small" style="color:rgba(255,255,255,.8)">G06-hat &nbsp;·&nbsp; Hashim 23i-0028 &nbsp;·&nbsp; Asif 23i-0648 &nbsp;·&nbsp; Taimoor 23i-0639</div>
+    <div class="xs" style="color:rgba(255,255,255,.35);margin-top:.8%">CS3014 Applied HCI · FAST-NUCES Islamabad · 2026</div>
+  </div>
+</div>
+
+</div><!-- /stage -->
+
+<div id="ctrl">
+  <button onclick="togglePause()" id="pbtn">⏸</button>
+  <button onclick="prev()">←</button>
+  <button onclick="next()">→</button>
+</div>
+<div id="sctr">1/10</div>
+
+<script>
+// ── PARTICLE SYSTEM ──
+const cv=document.getElementById('bg');
+const ctx=cv.getContext('2d');
+let pts=[];
+function resizeCv(){cv.width=window.innerWidth;cv.height=window.innerHeight;pts=Array.from({length:80},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.5+.3,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,a:Math.random()*.5+.1}));}
+resizeCv();window.addEventListener('resize',resizeCv);
+function drawPts(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  pts.forEach(p=>{
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(58,141,140,${p.a})`;ctx.fill();
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>cv.width)p.vx*=-1;
+    if(p.y<0||p.y>cv.height)p.vy*=-1;
+  });
+  requestAnimationFrame(drawPts);
+}
+drawPts();
+
+// ── SOUND EFFECTS ──
+const AC=new(window.AudioContext||window.webkitAudioContext)();
+function playWhoosh(){
+  try{
+    const b=AC.createOscillator(),g=AC.createGain();
+    b.connect(g);g.connect(AC.destination);
+    b.type='sine';b.frequency.setValueAtTime(600,AC.currentTime);
+    b.frequency.exponentialRampToValueAtTime(100,AC.currentTime+.3);
+    g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.3);
+    b.start();b.stop(AC.currentTime+.3);
+  }catch(e){}
+}
+function playPop(){
+  try{
+    const b=AC.createOscillator(),g=AC.createGain();
+    b.connect(g);g.connect(AC.destination);
+    b.type='sine';b.frequency.setValueAtTime(800,AC.currentTime);
+    b.frequency.exponentialRampToValueAtTime(300,AC.currentTime+.12);
+    g.gain.setValueAtTime(.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.12);
+    b.start();b.stop(AC.currentTime+.12);
+  }catch(e){}
+}
+function playChime(){
+  try{
+    [523,659,784].forEach((f,i)=>{
+      const b=AC.createOscillator(),g=AC.createGain();
+      b.connect(g);g.connect(AC.destination);
+      b.type='sine';b.frequency.value=f;
+      g.gain.setValueAtTime(.1,AC.currentTime+i*.1);
+      g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+i*.1+.4);
+      b.start(AC.currentTime+i*.1);b.stop(AC.currentTime+i*.1+.5);
+    });
+  }catch(e){}
+}
+
+// ── COUNTING ANIMATION ──
+function countTo(el,target,duration,suffix=''){
+  if(!el)return;
+  const start=performance.now();
+  const update=ts=>{
+    const p=Math.min((ts-start)/duration,1);
+    const v=Math.round(p*target);
+    el.textContent=v+(suffix?suffix:'');
+    if(p<1)requestAnimationFrame(update);
+  };
+  requestAnimationFrame(update);
+}
+
+// ── SLIDE SYSTEM ──
+const slides=document.querySelectorAll('.scene');
+const N=slides.length;
+const DUR=[12000,22000,22000,32000,38000,34000,38000,30000,26000,24000];
+let cur=0,paused=false,elapsed=0,lastTick=null;
+const ASEL='.fu,.fd,.pp,.sr,.sl,.wi';
+
+function resetAnims(sl){
+  sl.querySelectorAll('.fu,.fd,.pp,.sr,.sl,.wi').forEach(el=>{
+    el.style.animation='none';void el.offsetWidth;el.style.animation='';
+  });
+}
+
+function onEnter(i){
+  if(i===0){
+    setTimeout(()=>{countTo(document.getElementById('c1'),5,800);playPop()},600);
+    setTimeout(()=>{countTo(document.getElementById('c2'),5,800);playPop()},900);
+    setTimeout(()=>{countTo(document.getElementById('c3'),7,800);playPop()},1200);
+    setTimeout(()=>{countTo(document.getElementById('c4'),9,800);playChime()},1500);
+  }
+  if(i===1){
+    setTimeout(()=>{countTo(document.getElementById('cnt-50'),50,1200)},1200);
+    setTimeout(()=>{countTo(document.getElementById('cnt-77'),0,100);setTimeout(()=>countTo(document.getElementById('cnt-77'),77,800,'%'),200)},1500);
+  }
+  if(i===4){
+    setTimeout(()=>{countTo(document.getElementById('sus-num'),83.5,1500);},600);
+    setTimeout(()=>{countTo(document.getElementById('seq-num'),6.5,1200);},900);
+  }
+}
+
+function showSlide(i){
+  if(AC.state==='suspended')AC.resume();
+  slides.forEach((s,j)=>{
+    if(j===i){resetAnims(s);s.classList.add('on');}
+    else s.classList.remove('on');
+  });
+  document.getElementById('sctr').textContent=`${i+1}/${N}`;
+  elapsed=0;lastTick=null;
+  document.getElementById('prog').style.width='0%';
+  playWhoosh();
+  onEnter(i);
+}
+
+function tick(ts){
+  if(!paused){
+    if(lastTick===null)lastTick=ts;
+    elapsed+=ts-lastTick;lastTick=ts;
+    document.getElementById('prog').style.width=Math.min(100,(elapsed/DUR[cur])*100)+'%';
+    if(elapsed>=DUR[cur]&&cur<N-1){cur++;showSlide(cur);}
+  }else{lastTick=null;}
+  requestAnimationFrame(tick);
+}
+
+function togglePause(){paused=!paused;document.getElementById('pbtn').textContent=paused?'▶':'⏸';}
+function next(){if(cur<N-1){cur++;showSlide(cur);}}
+function prev(){if(cur>0){cur--;showSlide(cur);}}
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();togglePause();}
+  if(e.code==='ArrowRight')next();
+  if(e.code==='ArrowLeft')prev();
+});
+
+showSlide(0);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
